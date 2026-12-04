@@ -1,10 +1,16 @@
 "use client";
 
-import { Mail, Instagram } from "lucide-react";
+import { Icon, Mail, type IconNode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 const ICON_SIZE = 16;
+// lucide-react 1.x removed brand icons; same glyph as the former `Instagram` icon
+const instagramIconNode: IconNode = [
+  ["rect", { width: "20", height: "20", x: "2", y: "2", rx: "5", ry: "5" }],
+  ["path", { d: "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" }],
+  ["line", { x1: "17.5", x2: "17.51", y1: "6.5", y2: "6.5" }],
+];
 
 export function Footer() {
   return (
@@ -33,7 +39,11 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Instagram size={ICON_SIZE} className="text-muted-foreground" />
+            <Icon
+              iconNode={instagramIconNode}
+              size={ICON_SIZE}
+              className="text-muted-foreground"
+            />
           </Link>
         </Button>
       </div>
