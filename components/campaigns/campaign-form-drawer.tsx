@@ -9,9 +9,14 @@ import { DrawerLayout } from "@/components/common/drawer-layout";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { categoryLabels } from "@/lib/constants";
 import type { ServiceResult } from "@/lib/shared/result";
+import type { DonationCategory } from "@/lib/types";
 import { createCampaignSchema, type CreateCampaignInput } from "@/lib/validations";
+
+const CATEGORIES: DonationCategory[] = ["supplies", "clothing", "food", "other"];
 
 interface CampaignFormDrawerProps {
   open: boolean;
@@ -103,6 +108,46 @@ export function CampaignFormDrawer({
           />
           <FieldError errors={[errors.description]} />
         </Field>
+
+        <Field data-invalid={!!errors.category}>
+          <FieldLabel htmlFor="category">Qué se pide</FieldLabel>
+          <Controller
+            control={control}
+            name="category"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="category" className="w-full" aria-invalid={!!errors.category}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CATEGORIES.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {categoryLabels[category]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+          <FieldError errors={[errors.category]} />
+        </Field>
+
+        <Field data-invalid={!!errors.goal}>
+          <FieldLabel htmlFor="goal">Meta de donaciones</FieldLabel>
+          <Input
+            id="goal"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            aria-invalid={!!errors.goal}
+            {...register("goal", { valueAsNumber: true })}
+          />
+          <FieldError errors={[errors.goal]} />
+        </Field>
+        <FieldDescription className="col-span-2 -mt-2">
+          La meta es la cantidad de donaciones aceptadas que buscás reunir; se usa para mostrar el
+          avance de la campaña.
+        </FieldDescription>
 
         <Field className="col-span-2" data-invalid={!!errors.termination_date}>
           <FieldLabel htmlFor="termination_date">Fecha de finalización (opcional)</FieldLabel>

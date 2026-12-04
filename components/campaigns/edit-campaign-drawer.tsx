@@ -23,6 +23,8 @@ export function EditCampaignDrawer({ campaign, open, onOpenChange }: EditCampaig
       defaultValues={{
         type: campaign.type,
         description: campaign.description,
+        category: campaign.category,
+        goal: campaign.goal,
         quantity: campaign.quantity ?? "",
         termination_date: campaign.termination_date ?? "",
       }}

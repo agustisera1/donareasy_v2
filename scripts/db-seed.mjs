@@ -66,12 +66,12 @@ const DONORS = [
 ];
 
 const CAMPAIGNS = [
-  ["Alimentos", "Necesitamos leche, fideos y arroz para las meriendas de la semana.", "200 kg"],
-  ["Ropa", "Campaña de abrigo: camperas, buzos y frazadas para el invierno.", "150 prendas"],
-  ["Útiles escolares", "Cuadernos, lápices y mochilas para el inicio de clases.", "80 kits"],
-  ["Higiene", "Pañales, jabón, shampoo y pasta dental para los chicos del hogar.", "100 unidades"],
-  ["Juguetes", "Juguetes en buen estado para el Día de las Infancias.", null],
-  ["Calzado", "Zapatillas para chicos de 6 a 14 años, talles 28 a 40.", "60 pares"],
+  ["Alimentos", "Necesitamos leche, fideos y arroz para las meriendas de la semana.", "200 kg", "food", 12],
+  ["Ropa", "Campaña de abrigo: camperas, buzos y frazadas para el invierno.", "150 prendas", "clothing", 10],
+  ["Útiles escolares", "Cuadernos, lápices y mochilas para el inicio de clases.", "80 kits", "supplies", 8],
+  ["Higiene", "Pañales, jabón, shampoo y pasta dental para los chicos del hogar.", "100 unidades", "supplies", 15],
+  ["Juguetes", "Juguetes en buen estado para el Día de las Infancias.", null, "other", 6],
+  ["Calzado", "Zapatillas para chicos de 6 a 14 años, talles 28 a 40.", "60 pares", "clothing", 6],
 ];
 
 // La imagen sale de scripts/seed-assets/ (créditos en CREDITS.md).
@@ -200,13 +200,15 @@ async function seed() {
   const donorIds = await insertReturningIds(supabase, "donors", donorRows);
   console.log("✓ Cuentas demo creadas");
 
-  const campaigns = CAMPAIGNS.map(([type, description, quantity], i) => {
+  const campaigns = CAMPAIGNS.map(([type, description, quantity, category, goal], i) => {
     const finished = i >= CAMPAIGNS.length - 2;
     return {
       institution_id: institutionIds[i % institutionIds.length],
       type,
       description,
       quantity,
+      category,
+      goal,
       start_date: isoDate(daysAgo(finished ? 120 - i * 5 : 40 - i * 5)),
       termination_date: isoDate(finished ? daysAgo(20) : daysAgo(-30 - i * 10)),
       finished,

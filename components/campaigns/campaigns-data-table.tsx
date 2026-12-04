@@ -12,9 +12,11 @@ import { DataTable } from "@/components/common/data-table";
 import { DataTableColumnHeader } from "@/components/common/data-table-column-header";
 import { DataTableRowAction } from "@/components/common/data-table-row-action";
 import { DataTableTabs, parseTab } from "@/components/common/data-table-tabs";
+import { GoalProgress } from "@/components/common/goal-progress";
 import { finishCampaign } from "@/actions/campaign/finish";
+import { categoryLabels } from "@/lib/constants";
 import type { CampaignWithInstitution as Campaign, RoleName } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { calculatePercentage, formatDate } from "@/lib/utils";
 import { CampaignMetricsDrawer } from "./campaign-metrics-drawer";
 import { CampaignStatusBadge } from "./campaign-status-badge";
 import { CreateCampaignDrawer } from "./create-campaign-drawer";
@@ -30,6 +32,8 @@ const statusOptions = [
   { value: "active", label: "Activa" },
   { value: "finished", label: "Finalizada" },
 ];
+
+const categoryOptions = Object.entries(categoryLabels).map(([value, label]) => ({ value, label }));
 
 type CampaignsActor = { role: RoleName; entityId: string };
 type Panel = "create" | "view" | "metrics" | "edit" | "finish" | null;
@@ -81,9 +85,20 @@ export function CampaignsDataTable({ rows, actor }: CampaignsDataTableProps) {
       header: ({ column }) => <DataTableColumnHeader column={column} title="Institución" />,
     },
     {
-      accessorKey: "start_date",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Fecha de inicio" />,
-      cell: ({ row }) => formatDate(row.original.start_date),
+      id: "category",
+      accessorFn: (campaign) => campaign.category,
+      enableSorting: false,
+      filterFn: "arrIncludesSome",
+      header: "Pide",
+      cell: ({ row }) => categoryLabels[row.original.category],
+    },
+    {
+      id: "progress",
+      accessorFn: (campaign) => calculatePercentage(campaign.progress.received, campaign.goal, 0),
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Avance" />,
+      cell: ({ row }) => (
+        <GoalProgress current={row.original.progress.received} goal={row.original.goal} unit="donaciones" />
+      ),
     },
     {
       accessorKey: "termination_date",
@@ -159,7 +174,10 @@ export function CampaignsDataTable({ rows, actor }: CampaignsDataTableProps) {
             </Button>
           )
         }
-        facetedFilters={[{ columnId: "status", title: "Estado", options: statusOptions }]}
+        facetedFilters={[
+          { columnId: "status", title: "Estado", options: statusOptions },
+          { columnId: "category", title: "Categoría", options: categoryOptions },
+        ]}
         search={{ placeholder: "Buscar por nombre o institución…", columnIds: ["type", "institution"] }}
       />
       {isInstitution && <CreateCampaignDrawer open={panel === "create"} onOpenChange={close} />}
