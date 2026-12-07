@@ -13,7 +13,7 @@ export type Campaign = {
   quantity: string | null; // text (nullable)
   institution_id: string; // uuid
   finished: boolean; // boolean NOT NULL DEFAULT false
-  category: DonationCategory; // donation_type NOT NULL
+  category: DonationCategory; // donation_category NOT NULL
   goal: number; // integer NOT NULL, donaciones aceptadas buscadas
 };
 
