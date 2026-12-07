@@ -26,8 +26,8 @@ function getHeaderContent(pathname: string) {
       ];
     case "/dashboard/metrics":
       return [
-        "Métricas",
-        "Resumen de las donaciones que recibe tu institución",
+        "Inicio",
+        "Lo que recibe tu institución, cómo responde y a qué se dedica más.",
       ];
     default:
       return ["", ""];

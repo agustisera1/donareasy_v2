@@ -6,7 +6,7 @@ import { InstitutionMetrics } from "@/components/institutions/institution-metric
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMyInstitutionMetrics } from "@/queries/metrics/get-my-institution-metrics";
 
-export const metadata: Metadata = { title: "Métricas" };
+export const metadata: Metadata = { title: "Inicio" };
 
 export default function MetricsPage() {
   return (
