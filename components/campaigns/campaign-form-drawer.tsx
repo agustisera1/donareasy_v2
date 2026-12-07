@@ -7,14 +7,28 @@ import { toast } from "sonner";
 import { DatePicker, isPastDay } from "@/components/common/date-picker";
 import { DrawerLayout } from "@/components/common/drawer-layout";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { categoryLabels } from "@/lib/constants";
 import type { ServiceResult } from "@/lib/shared/result";
 import { DONATION_CATEGORIES } from "@/lib/types";
-import { createCampaignSchema, type CreateCampaignInput } from "@/lib/validations";
+import {
+  createCampaignSchema,
+  type CreateCampaignInput,
+} from "@/lib/validations";
 
 interface CampaignFormDrawerProps {
   open: boolean;
@@ -71,7 +85,12 @@ export function CampaignFormDrawer({
       description={description}
       footer={
         <>
-          <Button type="button" variant="outline" onClick={close} disabled={isSubmitting}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={close}
+            disabled={isSubmitting}
+          >
             Cancelar
           </Button>
           <Button type="submit" form="campaign-form" disabled={isSubmitting}>
@@ -80,7 +99,11 @@ export function CampaignFormDrawer({
         </>
       }
     >
-      <form id="campaign-form" onSubmit={handleSubmit(submit)} className="grid grid-cols-2 gap-4">
+      <form
+        id="campaign-form"
+        onSubmit={handleSubmit(submit)}
+        className="grid grid-cols-2 gap-4"
+      >
         <Field className="col-span-2" data-invalid={!!errors.type}>
           <FieldLabel htmlFor="type">Nombre</FieldLabel>
           <Input
@@ -95,8 +118,9 @@ export function CampaignFormDrawer({
         <Field className="col-span-2" data-invalid={!!errors.description}>
           <FieldLabel htmlFor="description">Descripción</FieldLabel>
           <FieldDescription>
-            Contá qué se necesita y con qué se puede colaborar. Sé tan específico como puedas
-            (cantidades, tamaños, etc.).
+            Contanos qué se necesita y cómo se puede colaborar. Sé tan
+            específico como puedas y las condiciones esperadas de las
+            donaciones.
           </FieldDescription>
           <Textarea
             id="description"
@@ -114,7 +138,11 @@ export function CampaignFormDrawer({
             name="category"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="category" className="w-full" aria-invalid={!!errors.category}>
+                <SelectTrigger
+                  id="category"
+                  className="w-full"
+                  aria-invalid={!!errors.category}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -143,12 +171,15 @@ export function CampaignFormDrawer({
           <FieldError errors={[errors.goal]} />
         </Field>
         <FieldDescription className="col-span-2 -mt-2">
-          La meta es la cantidad de donaciones aceptadas que buscás reunir; se usa para mostrar el
-          avance de la campaña.
+          {`La meta es la cantidad de donaciones aceptadas que buscás reunir. Se
+          usa para estimar el avance de la campaña pero no es una cantidad
+          estricta para completarla.`}
         </FieldDescription>
 
         <Field className="col-span-2" data-invalid={!!errors.termination_date}>
-          <FieldLabel htmlFor="termination_date">Fecha de finalización (opcional)</FieldLabel>
+          <FieldLabel htmlFor="termination_date">
+            Fecha de finalización (opcional)
+          </FieldLabel>
           <Controller
             control={control}
             name="termination_date"

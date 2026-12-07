@@ -1,13 +1,23 @@
 import { ChartLine } from "lucide-react";
 
-import { BreakdownList, toBreakdownItems } from "@/components/common/breakdown-list";
+import {
+  BreakdownList,
+  toBreakdownItems,
+} from "@/components/common/breakdown-list";
 import { EmptyState } from "@/components/common/empty-state";
 import { GoalProgress } from "@/components/common/goal-progress";
 import { StatCard } from "@/components/common/stat-card";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { donationStatusTranslations } from "@/lib/constants";
 import type { DonationMetrics } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
+import { CampaignGoalInfo } from "./campaign-goal-info";
 
 interface CampaignMetricsProps {
   metrics: DonationMetrics;
@@ -16,14 +26,23 @@ interface CampaignMetricsProps {
   goal: number;
 }
 
-export function CampaignMetrics({ metrics, received, goal }: CampaignMetricsProps) {
+export function CampaignMetrics({
+  metrics,
+  received,
+  goal,
+}: CampaignMetricsProps) {
   const goalCard = (
     <Card className="gap-3 py-3 [--card-spacing:--spacing(3)]">
       <CardHeader>
-        <CardTitle>Avance de la meta</CardTitle>
+        <CardTitle className="flex items-center gap-0.5">
+          Avance de la meta <CampaignGoalInfo />
+        </CardTitle>
+        <CardAction className="text-sm tabular-nums text-muted-foreground">
+          Meta: {goal} donaciones
+        </CardAction>
       </CardHeader>
       <CardContent>
-        <GoalProgress current={received} goal={goal} unit="donaciones aceptadas" />
+        <GoalProgress current={received} goal={goal} unit="donaciones" />
       </CardContent>
     </Card>
   );
@@ -44,7 +63,10 @@ export function CampaignMetrics({ metrics, received, goal }: CampaignMetricsProp
       <div className="grid gap-3 sm:grid-cols-2">
         <StatCard label="Donaciones recibidas" value={metrics.total} />
         {metrics.raised === null ? (
-          <StatCard label="Donaciones de dinero" value={metrics.moneyDonations} />
+          <StatCard
+            label="Donaciones de dinero"
+            value={metrics.moneyDonations}
+          />
         ) : (
           <StatCard
             label="Fondos recaudados"
