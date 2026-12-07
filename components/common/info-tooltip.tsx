@@ -26,12 +26,12 @@ export function InfoTooltip({ label, children, side, className }: InfoTooltipPro
       <TooltipContent
         side={side}
         collisionPadding={8}
-        className={cn(
-          "max-h-(--radix-tooltip-content-available-height) max-w-sm overflow-y-auto",
-          className,
-        )}
+        className={cn("max-w-sm", className)}
       >
-        {children}
+        {/* El scroll va adentro: en el Content, la flecha de Radix desborda y muestra una barra al abrir. */}
+        <div className="max-h-[calc(var(--radix-tooltip-content-available-height)-1.5rem)] overflow-y-auto">
+          {children}
+        </div>
       </TooltipContent>
     </Tooltip>
   );

@@ -17,7 +17,7 @@ export default function DashboardLayout({
         <RequireActiveAccount />
       </Suspense>
       <AppSidebar />
-      <SidebarInset className="items-center">
+      <SidebarInset className="min-w-0 items-center">
         <Header />
         <div className="flex w-full flex-1 flex-col items-center">
           <main className="w-full max-w-6xl p-6 space-y-6">{children}</main>

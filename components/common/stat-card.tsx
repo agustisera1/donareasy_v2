@@ -28,7 +28,7 @@ export function StatCard({ label, value, hint, icon, size = "default" }: StatCar
         )}
         <CardTitle className={cn("tabular-nums", size === "sm" ? "text-base" : "text-2xl")}>{value}</CardTitle>
       </CardHeader>
-      {hint && <CardContent className="text-xs text-muted-foreground">{hint}</CardContent>}
+      {hint && <CardContent className="mt-auto text-xs text-muted-foreground">{hint}</CardContent>}
     </Card>
   );
 }

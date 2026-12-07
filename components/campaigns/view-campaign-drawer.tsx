@@ -10,6 +10,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { isActive } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { CampaignGoalInfo } from "./campaign-goal-info";
 import { CampaignStatusBadge } from "./campaign-status-badge";
 
 interface ViewCampaignDrawerProps {
@@ -44,6 +45,15 @@ export function ViewCampaignDrawer({ campaign, today, open, onOpenChange }: View
             <DetailList>
               <DetailItem label="Estado">
                 <CampaignStatusBadge finished={!isActive(campaign, today)} />
+              </DetailItem>
+              <DetailItem
+                label={
+                  <span className="flex items-center gap-0.5">
+                    Meta <CampaignGoalInfo />
+                  </span>
+                }
+              >
+                {campaign.goal} donaciones aceptadas
               </DetailItem>
             </DetailList>
             <p className="whitespace-pre-line text-muted-foreground">{campaign.description}</p>
