@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 import { authorize } from "@/lib/auth/authorize";
-import { activeByCategory, daysLeft, endsWithin, trendingCampaign } from "@/lib/policies/campaign";
+import { activeByCategory, daysLeft, endsWithin, trendingCampaigns } from "@/lib/policies/campaign";
 import { monthlyStreak } from "@/lib/policies/streak";
 import { unexpected, type ServiceResult } from "@/lib/shared/result";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +11,7 @@ import { todayISODate } from "@/lib/utils";
 import { loadCampaigns } from "@/queries/campaigns/shared";
 
 const HOME_ENDING_SOON_DAYS = 14;
+const HOME_TRENDING_LIMIT = 5;
 
 export async function getDonorHome(): Promise<ServiceResult<DonorHome>> {
   "use cache: private";
@@ -47,7 +48,7 @@ export async function getDonorHome(): Promise<ServiceResult<DonorHome>> {
         donated: received.reduce((sum, d) => sum + Number(d.amount ?? 0), 0),
         institutions: new Set(received.map((d) => d.institution_id).filter(Boolean)).size,
       },
-      trending: trendingCampaign(campaigns.data, date),
+      trending: trendingCampaigns(campaigns.data, date, HOME_TRENDING_LIMIT),
       activeByCategory: activeByCategory(campaigns.data, date),
       endingSoon,
     },

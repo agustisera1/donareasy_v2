@@ -7,7 +7,7 @@ export type DonorHome = {
   /** Meses calendario seguidos con al menos una donación no rechazada. */
   streak: number;
   impact: DonorImpact;
-  trending: CampaignWithInstitution | null;
+  trending: CampaignWithInstitution[];
   activeByCategory: Record<DonationCategory, number>;
   endingSoon: (CampaignWithInstitution & { daysLeft: number })[];
 };

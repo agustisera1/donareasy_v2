@@ -26,15 +26,16 @@ export function byRecentActivity<T extends CampaignWithInstitution>(campaigns: T
   );
 }
 
-// La activa con más donaciones no rechazadas en los últimos 14 días; ninguna si nadie donó.
-export function trendingCampaign<T extends CampaignWithInstitution>(campaigns: T[], today: string): T | null {
-  let top: T | null = null;
-  for (const campaign of campaigns) {
-    if (!isActive(campaign, today) || campaign.progress.recent === 0) continue;
-    if (!top || campaign.progress.recent > top.progress.recent) top = campaign;
-  }
-  return top;
+// Activas con donaciones no rechazadas en los últimos 14 días, de más a menos recientes.
+export function trendingCampaigns<T extends CampaignWithInstitution>(campaigns: T[], today: string, limit: number): T[] {
+  return campaigns
+    .filter((campaign) => isActive(campaign, today) && campaign.progress.recent > 0)
+    .sort((a, b) => b.progress.recent - a.progress.recent)
+    .slice(0, limit);
 }
+
+export const trendingCampaign = <T extends CampaignWithInstitution>(campaigns: T[], today: string): T | null =>
+  trendingCampaigns(campaigns, today, 1)[0] ?? null;
 
 // Campañas activas por categoría, incluidas las que ya llegaron a su meta.
 export function activeByCategory(campaigns: CampaignWithInstitution[], today: string) {
