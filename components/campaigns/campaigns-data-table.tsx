@@ -6,6 +6,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { ChartLine, Check, Edit, Eye, HandCoins } from "lucide-react";
 import { toast } from "sonner";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DataTable } from "@/components/common/data-table";
@@ -15,8 +16,9 @@ import { DataTableTabs, parseTab } from "@/components/common/data-table-tabs";
 import { GoalProgress } from "@/components/common/goal-progress";
 import { finishCampaign } from "@/actions/campaign/finish";
 import { categoryLabels } from "@/lib/constants";
+import { donateHref, endsWithin, ENDING_SOON_DAYS, trendingCampaign } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution as Campaign, RoleName } from "@/lib/types";
-import { calculatePercentage, formatDate } from "@/lib/utils";
+import { calculatePercentage, cn, formatDate } from "@/lib/utils";
 import { CampaignMetricsDrawer } from "./campaign-metrics-drawer";
 import { CampaignStatusBadge } from "./campaign-status-badge";
 import { CreateCampaignDrawer } from "./create-campaign-drawer";
@@ -41,13 +43,16 @@ type Panel = "create" | "view" | "metrics" | "edit" | "finish" | null;
 interface CampaignsDataTableProps {
   rows: Campaign[] | null;
   actor: CampaignsActor | null;
+  /** Fecha del server (yyyy-MM-dd) para "en tendencia" y "vence pronto". */
+  today: string;
 }
 
-export function CampaignsDataTable({ rows, actor }: CampaignsDataTableProps) {
+export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTableProps) {
   const view = parseTab(useSearchParams().get("view"), viewOptions);
   const [panel, setPanel] = useState<Panel>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = rows?.find((campaign) => campaign.id === selectedId) ?? null;
+  const trendingId = rows ? trendingCampaign(rows, today)?.id : undefined;
   const isInstitution = actor?.role === "institution";
   const visibleRows =
     view === "mine" && isInstitution
@@ -77,7 +82,14 @@ export function CampaignsDataTable({ rows, actor }: CampaignsDataTableProps) {
     {
       accessorKey: "type",
       header: ({ column }) => <DataTableColumnHeader column={column} title="Nombre" />,
-      cell: ({ row }) => <span className="font-medium">{row.original.type}</span>,
+      cell: ({ row }) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{row.original.type}</span>
+          {row.original.id === trendingId && (
+            <Badge className="bg-tertiary/15 text-tertiary dark:bg-tertiary/20">En tendencia</Badge>
+          )}
+        </div>
+      ),
     },
     {
       id: "institution",
@@ -105,7 +117,13 @@ export function CampaignsDataTable({ rows, actor }: CampaignsDataTableProps) {
       header: "Fecha de finalización",
       enableSorting: false,
       cell: ({ row }) =>
-        row.original.termination_date ? formatDate(row.original.termination_date) : "Sin especificar",
+        row.original.termination_date ? (
+          <span className={cn(endsWithin(row.original, today, ENDING_SOON_DAYS) && "font-medium text-warning")}>
+            {formatDate(row.original.termination_date)}
+          </span>
+        ) : (
+          "Sin especificar"
+        ),
     },
     {
       id: "status",
@@ -122,11 +140,6 @@ export function CampaignsDataTable({ rows, actor }: CampaignsDataTableProps) {
         const campaign = row.original;
         const canDonate = !campaign.finished && actor?.role === "donor";
         const canManage = isInstitution && campaign.institution_id === actor?.entityId;
-        const donateHref = `/dashboard/donations?${new URLSearchParams({
-          campaign_id: campaign.id,
-          institution_id: campaign.institution_id,
-        })}`;
-
         return (
           <div className="flex gap-1">
             <DataTableRowAction label="Ver detalle" icon={<Eye />} onClick={() => open("view", campaign)} />
@@ -135,7 +148,7 @@ export function CampaignsDataTable({ rows, actor }: CampaignsDataTableProps) {
               icon={<ChartLine />}
               onClick={() => open("metrics", campaign)}
             />
-            {canDonate && <DataTableRowAction label="Donar" icon={<HandCoins />} href={donateHref} />}
+            {canDonate && <DataTableRowAction label="Donar" icon={<HandCoins />} href={donateHref(campaign)} />}
             {canManage && (
               <>
                 <DataTableRowAction

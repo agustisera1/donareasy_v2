@@ -3,41 +3,20 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { authorize, type Actor } from "@/lib/auth/authorize";
 import { createClient } from "@/lib/supabase/server";
-import { unexpected, type ServiceResult } from "@/lib/shared/result";
+import type { ServiceResult } from "@/lib/shared/result";
 import type { CampaignWithInstitution } from "@/lib/types";
+import { loadCampaigns, today } from "./shared";
 
-const MAX_CAMPAIGNS = 100;
+type CampaignList = { campaigns: CampaignWithInstitution[]; actor: Actor; today: string };
 
-type ProgressRow = { campaign_id: string; received: number; recent: number };
-
-export async function listCampaigns(): Promise<ServiceResult<{ campaigns: CampaignWithInstitution[]; actor: Actor }>> {
+export async function listCampaigns(): Promise<ServiceResult<CampaignList>> {
   "use cache: private";
   cacheLife("minutes");
 
   const auth = await authorize("campaigns:list");
   if (!auth.ok) return auth;
 
-  const supabase = await createClient();
-  const [campaigns, progress] = await Promise.all([
-    supabase
-      .from("campaigns")
-      .select("*, institution:institutions(name)")
-      .order("start_date", { ascending: false })
-      .limit(MAX_CAMPAIGNS),
-    supabase.rpc("campaign_progress"),
-  ]);
-  if (campaigns.error) return unexpected("[listCampaigns]", campaigns.error);
-  if (progress.error) return unexpected("[listCampaigns] progress", progress.error);
-
-  const byCampaign = new Map(
-    (progress.data as ProgressRow[]).map((row) => [
-      row.campaign_id,
-      { received: Number(row.received), recent: Number(row.recent) },
-    ]),
-  );
-  const data = campaigns.data.map((campaign) => ({
-    ...campaign,
-    progress: byCampaign.get(campaign.id) ?? { received: 0, recent: 0 },
-  }));
-  return { ok: true, data: { campaigns: data, actor: auth.data } };
+  const result = await loadCampaigns(await createClient());
+  if (!result.ok) return result;
+  return { ok: true, data: { campaigns: result.data, actor: auth.data, today: today() } };
 }
