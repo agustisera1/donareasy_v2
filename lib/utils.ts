@@ -59,16 +59,18 @@ export function calculatePercentage(
   return Math.round((count / total) * 100 * multiplier) / multiplier;
 }
 
-/**
- * Formatea un número como moneda en formato argentino
- * @param amount - Cantidad a formatear
- * @returns String formateado como moneda (ej: "$1.234,56")
- */
+const pesos = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+  maximumFractionDigits: 0,
+  roundingMode: "trunc",
+});
+const scaled = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
+
+// ARS sin centavos; desde 10.000 abrevia: "$9.999", "$15,5k", "$1,3M".
+// Sufijo a mano: `notation: "compact"` en es-AR usa "mil" en vez de "k".
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  if (Math.abs(amount) >= 1_000_000) return `$${scaled.format(amount / 1_000_000)}M`;
+  if (Math.abs(amount) >= 10_000) return `$${scaled.format(amount / 1_000)}k`;
+  return pesos.format(amount);
 }
