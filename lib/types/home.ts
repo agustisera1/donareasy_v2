@@ -8,6 +8,6 @@ export type DonorHome = {
   streak: number;
   impact: DonorImpact;
   trending: CampaignWithInstitution | null;
-  missingByCategory: Record<DonationCategory, number>;
+  activeByCategory: Record<DonationCategory, number>;
   endingSoon: (CampaignWithInstitution & { daysLeft: number })[];
 };

@@ -36,14 +36,13 @@ export function trendingCampaign<T extends CampaignWithInstitution>(campaigns: T
   return top;
 }
 
-// Donaciones que faltan para cubrir las metas de las campañas activas, por categoría.
-export function missingByCategory(campaigns: CampaignWithInstitution[], today: string) {
-  const missing = emptyCategoryCounts();
+// Campañas activas por categoría, incluidas las que ya llegaron a su meta.
+export function activeByCategory(campaigns: CampaignWithInstitution[], today: string) {
+  const active = emptyCategoryCounts();
   for (const campaign of campaigns) {
-    if (!isActive(campaign, today)) continue;
-    missing[campaign.category] += Math.max(campaign.goal - campaign.progress.received, 0);
+    if (isActive(campaign, today)) active[campaign.category] += 1;
   }
-  return missing;
+  return active;
 }
 
 export const donateHref = (campaign: Pick<CampaignWithInstitution, "id" | "institution_id" | "category">) =>

@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 import { authorize } from "@/lib/auth/authorize";
-import { daysLeft, endsWithin, missingByCategory, trendingCampaign } from "@/lib/policies/campaign";
+import { activeByCategory, daysLeft, endsWithin, trendingCampaign } from "@/lib/policies/campaign";
 import { monthlyStreak } from "@/lib/policies/streak";
 import { unexpected, type ServiceResult } from "@/lib/shared/result";
 import { createClient } from "@/lib/supabase/server";
@@ -48,7 +48,7 @@ export async function getDonorHome(): Promise<ServiceResult<DonorHome>> {
         institutions: new Set(received.map((d) => d.institution_id).filter(Boolean)).size,
       },
       trending: trendingCampaign(campaigns.data, date),
-      missingByCategory: missingByCategory(campaigns.data, date),
+      activeByCategory: activeByCategory(campaigns.data, date),
       endingSoon,
     },
   };
