@@ -17,7 +17,7 @@ import { DONATION_CATEGORIES, type DeliveryMethod } from "@/lib/types";
 import { ATTACHMENT_MIME_TYPES, type DonationFormValues } from "@/lib/validations";
 import type { InstitutionOption } from "./donation-form-model";
 
-const GOODS_DELIVERY_METHODS: DeliveryMethod[] = ["pickup", "shipment", "agreement"];
+const GOODS_DELIVERY_METHODS: DeliveryMethod[] = ["pickup", "shipment"];
 interface DonationFormFieldsProps {
   form: UseFormReturn<DonationFormValues>;
   /** `edit` oculta institución y tipo: no cambian después de crear la donación. */

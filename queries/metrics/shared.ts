@@ -44,7 +44,7 @@ function summarize(rows: MetricsRow[], scope: MetricsScope): DonationMetrics {
     total: 0,
     byStatus: { pending: 0, accepted: 0, delivered: 0, rejected: 0 },
     byCategory: emptyCategoryCounts(),
-    byDeliveryMethod: { pickup: 0, shipment: 0, agreement: 0, transfer: 0 },
+    byDeliveryMethod: { pickup: 0, shipment: 0, transfer: 0 },
     moneyDonations: 0,
     raised: scope === "full" ? 0 : null,
   };

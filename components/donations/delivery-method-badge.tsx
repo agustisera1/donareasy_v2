@@ -1,32 +1,17 @@
-"use client";
-
+import { Badge } from "@/components/ui/badge";
 import { deliveryMethodTranslations } from "@/lib/constants";
+import type { DeliveryMethod } from "@/lib/types";
 
-type DeliveryMethod = "pickup" | "shipment" | "agreement" | "transfer";
+const deliveryMethodTones: Record<DeliveryMethod, string> = {
+  pickup: "bg-delivery-pickup/15 text-delivery-pickup dark:bg-delivery-pickup/20",
+  shipment: "bg-delivery-shipment/15 text-delivery-shipment dark:bg-delivery-shipment/20",
+  transfer: "bg-delivery-transfer/15 text-delivery-transfer dark:bg-delivery-transfer/20",
+};
 
-interface DeliveryMethodBadgeProps {
-  deliveryMethod: DeliveryMethod;
-}
-
-export function DeliveryMethodBadge({
-  deliveryMethod,
-}: DeliveryMethodBadgeProps) {
-  const deliveryMethodColors: Record<DeliveryMethod, string> = {
-    pickup:
-      "bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200",
-    shipment:
-      "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200",
-    agreement:
-      "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200",
-    transfer:
-      "bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-200",
-  };
-
+export function DeliveryMethodBadge({ deliveryMethod }: { deliveryMethod: DeliveryMethod }) {
   return (
-    <div
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${deliveryMethodColors[deliveryMethod]}`}
-    >
+    <Badge className={deliveryMethodTones[deliveryMethod]}>
       {deliveryMethod === "transfer" ? "Transferencia" : deliveryMethodTranslations[deliveryMethod].label}
-    </div>
+    </Badge>
   );
 }

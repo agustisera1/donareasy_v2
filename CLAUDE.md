@@ -65,7 +65,7 @@ Reads do not go through Server Actions: Next dispatches them one at a time per c
 - `lib/types/` — All TypeScript types exported via `lib/types/index.ts`. Entities: Campaign, Donation, Donor, Institution, User, Role, UserRole, Good, DonationTypes
 - `lib/validations/` — Zod schemas per domain (campaign, donation, donor, institution) + `index.ts` barrel. Same schema validates the form and the action
 - `lib/utils.ts` — `cn()` for class merging, `formatDate()` (es-AR locale), `formatCurrency()` (ARS), `calculatePercentage()`
-- `lib/constants.ts` — `deliveryMethodTranslations` and `categoryTranslations` for donation categories (supplies, clothing, food, other) and delivery methods (pickup, shipment, agreement)
+- `lib/constants.ts` — `deliveryMethodTranslations` and `categoryTranslations` for donation categories (supplies, clothing, food, other) and delivery methods (pickup, shipment)
 
 ### UI Conventions
 

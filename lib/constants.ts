@@ -22,11 +22,6 @@ export const deliveryMethodTranslations: Record<
     description:
       "El donante lleva la donación a la institución por su propios medios",
   },
-  agreement: {
-    label: "Acuerdo con institución",
-    description:
-      "El donante y la institución acuerdan una forma de entrega especial (cargas grandes, otro)",
-  },
   transfer: {
     label: "Transferencia bancaria",
     description:

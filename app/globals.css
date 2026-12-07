@@ -53,6 +53,9 @@
   --category-household: oklch(0.52 0.1 85);
   --category-toys: oklch(0.5 0.16 305);
   --category-other: oklch(0.5 0.02 107);
+  --delivery-pickup: oklch(0.52 0.1 175);
+  --delivery-shipment: oklch(0.52 0.12 225);
+  --delivery-transfer: oklch(0.5 0.15 290);
 }
 .dark {
   --background: oklch(0.185 0.008 107.1);
@@ -102,6 +105,9 @@
   --category-household: oklch(0.84 0.1 90);
   --category-toys: oklch(0.8 0.11 305);
   --category-other: oklch(0.82 0.02 107);
+  --delivery-pickup: oklch(0.82 0.09 175);
+  --delivery-shipment: oklch(0.82 0.09 225);
+  --delivery-transfer: oklch(0.8 0.11 290);
 }
 
 @theme inline {
@@ -145,6 +151,9 @@
   --color-category-household: var(--category-household);
   --color-category-toys: var(--category-toys);
   --color-category-other: var(--category-other);
+  --color-delivery-pickup: var(--delivery-pickup);
+  --color-delivery-shipment: var(--delivery-shipment);
+  --color-delivery-transfer: var(--delivery-transfer);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
