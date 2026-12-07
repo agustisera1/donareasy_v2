@@ -278,6 +278,8 @@ async function seed() {
 
   const campaigns = CAMPAIGNS.map(([type, description, quantity, category, goal], i) => {
     const finished = i >= CAMPAIGNS.length - 2;
+    // Las tres primeras vencen en ≤14 días: llenan "Vencen pronto" del inicio y el badge de la tabla.
+    const endsIn = i < 3 ? [2, 6, 12][i] : 30 + i * 10;
     return {
       institution_id: institutionIds[i % institutionIds.length],
       type,
@@ -286,7 +288,7 @@ async function seed() {
       category,
       goal,
       start_date: isoDate(daysAgo(finished ? 150 - i * 5 : 90 - i * 10)),
-      termination_date: isoDate(finished ? daysAgo(20) : daysAgo(-30 - i * 10)),
+      termination_date: isoDate(finished ? daysAgo(20) : daysAgo(-endsIn)),
       finished,
     };
   });
