@@ -2,28 +2,47 @@ import { ChartLine } from "lucide-react";
 
 import { BreakdownList, toBreakdownItems } from "@/components/common/breakdown-list";
 import { EmptyState } from "@/components/common/empty-state";
+import { GoalProgress } from "@/components/common/goal-progress";
 import { StatCard } from "@/components/common/stat-card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { donationStatusTranslations } from "@/lib/constants";
 import type { DonationMetrics } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
-export function CampaignMetrics({ metrics }: { metrics: DonationMetrics }) {
+interface CampaignMetricsProps {
+  metrics: DonationMetrics;
+  /** Donaciones aceptadas y entregadas, de `campaign_progress()`. */
+  received: number;
+  goal: number;
+}
+
+export function CampaignMetrics({ metrics, received, goal }: CampaignMetricsProps) {
+  const goalCard = (
+    <Card className="gap-3 py-3 [--card-spacing:--spacing(3)]">
+      <CardHeader>
+        <CardTitle>Avance de la meta</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <GoalProgress current={received} goal={goal} unit="donaciones aceptadas" />
+      </CardContent>
+    </Card>
+  );
   if (metrics.total === 0)
     return (
-      <EmptyState
-        icon={<ChartLine />}
-        title="Todavía no hay donaciones"
-        description="Las métricas aparecen cuando la campaña reciba su primera donación."
-      />
+      <div className="space-y-3">
+        {goalCard}
+        <EmptyState
+          icon={<ChartLine />}
+          title="Todavía no hay donaciones"
+          description="Las métricas aparecen cuando la campaña reciba su primera donación."
+        />
+      </div>
     );
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      {goalCard}
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatCard label="Donaciones recibidas" value={metrics.total} />
-        <StatCard
-          label="Tasa de aceptación"
-          value={metrics.acceptanceRate === null ? "—" : `${metrics.acceptanceRate}%`}
-        />
         {metrics.raised === null ? (
           <StatCard label="Donaciones de dinero" value={metrics.moneyDonations} />
         ) : (

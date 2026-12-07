@@ -7,9 +7,10 @@ import type {
   DonationCategory,
   DonationMetrics,
   DonationStatus,
+  InstitutionKpis,
+  InstitutionMetrics,
   MetricsScope,
 } from "@/lib/types";
-import { calculatePercentage } from "@/lib/utils";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -43,7 +44,6 @@ function summarize(rows: MetricsRow[], scope: MetricsScope): DonationMetrics {
     byStatus: { pending: 0, accepted: 0, delivered: 0, rejected: 0 },
     byCategory: { supplies: 0, clothing: 0, food: 0, other: 0 },
     byDeliveryMethod: { pickup: 0, shipment: 0, agreement: 0, transfer: 0 },
-    acceptanceRate: null,
     moneyDonations: 0,
     raised: scope === "full" ? 0 : null,
   };
@@ -60,9 +60,45 @@ function summarize(rows: MetricsRow[], scope: MetricsScope): DonationMetrics {
       metrics.raised += Number(row.amount ?? 0);
   }
 
-  const { accepted, delivered, rejected } = metrics.byStatus;
-  const resolved = accepted + delivered + rejected;
-  if (resolved > 0) metrics.acceptanceRate = calculatePercentage(accepted + delivered, resolved, 0);
-
   return metrics;
+}
+
+type KpisRow = {
+  response_hours: number | null;
+  delivery_hours: number | null;
+  stale_pending: number;
+  donors: number;
+  recurring_donors: number;
+  monthly: InstitutionKpis["monthly"];
+  top_campaigns: InstitutionKpis["topCampaigns"];
+};
+
+export async function loadInstitutionMetrics(
+  supabase: Supabase,
+  scope: MetricsScope,
+  institutionId: string,
+): Promise<ServiceResult<InstitutionMetrics>> {
+  const [metrics, kpis] = await Promise.all([
+    loadDonationMetrics(supabase, scope, institutionId),
+    supabase.rpc("institution_kpis", { p_institution_id: institutionId }),
+  ]);
+  if (!metrics.ok) return metrics;
+  if (kpis.error) return unexpected("[loadInstitutionMetrics] kpis", kpis.error);
+
+  const row = kpis.data as KpisRow;
+  return {
+    ok: true,
+    data: {
+      ...metrics.data,
+      kpis: {
+        responseHours: row.response_hours,
+        deliveryHours: row.delivery_hours,
+        stalePending: row.stale_pending,
+        donors: row.donors,
+        recurringDonors: row.recurring_donors,
+        monthly: row.monthly,
+        topCampaigns: row.top_campaigns,
+      },
+    },
+  };
 }
