@@ -2,6 +2,7 @@
 
 import { CalendarClock, ImageIcon, Package, User } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DetailCard } from "@/components/common/detail-card";
 import { DetailItem, DetailList } from "@/components/common/detail-list";
@@ -72,8 +73,12 @@ export function ViewDonationDrawer({ donation, open, onOpenChange }: ViewDonatio
             <DetailCard title="Donante" icon={<User />}>
               <DetailList>
                 <DetailItem label="Nombre">
-                  {donation.donor.name} {donation.donor.lastname}
+                  <span className="flex flex-wrap items-center gap-2">
+                    {donation.donor.name} {donation.donor.lastname}
+                    {donation.donor.is_guest && <Badge variant="secondary">Invitado</Badge>}
+                  </span>
                 </DetailItem>
+                {donation.donor.email && <DetailItem label="Email">{donation.donor.email}</DetailItem>}
                 <DetailItem label="Teléfono">{donation.donor.phone}</DetailItem>
               </DetailList>
             </DetailCard>

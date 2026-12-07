@@ -19,7 +19,7 @@ export async function listDonations(): Promise<ServiceResult<{ donations: Donati
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("donations")
-    .select("*, campaign:campaigns(type), donor:donors(name, lastname, phone)")
+    .select("*, campaign:campaigns(type), donor:donors(name, lastname, phone, email, is_guest)")
     .order("date_created", { ascending: false })
     .limit(MAX_DONATIONS);
   if (error) return unexpected("[listDonations]", error);
