@@ -27,6 +27,7 @@ components/<feature>/ Componentes de feature: componen common/ + ui/ + actions.
 Regla de dependencia: `feature → common → ui`. Un primitivo de `common/` **nunca** importa de una
 feature ni llama a una action: recibe datos y callbacks por props. Si algo de shadcn no alcanza, se
 envuelve en `common/`, no se edita en `ui/`. Una feature no importa de otra feature.
+Excepción: `CategoryBadge` vive en `common/` porque la categoría la comparten donaciones y campañas.
 Excepción: `ui/tooltip.tsx` usa los tokens `--tooltip` / `--tooltip-foreground` en vez de
 `foreground` / `background` (al regenerarlo, reaplicar).
 
@@ -61,14 +62,15 @@ semánticos en un solo lugar (p. ej. `status-badge.tsx`), no con clases sueltas 
 | `HistoryLink` | Link a otro estado de la misma vista (página, orden) con la History API, sin request al server. Uso: `components/common/data-table-pagination.tsx` | Client |
 | `MoneyInput` | Monto en ARS con máscara (Dice UI Mask Input); el valor es el número sin máscara. Uso: `components/donations/donation-form-fields.tsx` | Client |
 | `ArPhoneInput` | Teléfono de Argentina (ReUI Phone Input / libphonenumber), valor en E.164. Uso: `components/guest/guest-access-form.tsx` | Client |
-| `StatCard` | KPI: etiqueta, valor y aclaración opcional. Uso: `components/institutions/institution-metrics.tsx` | ✓ |
-| `BreakdownList` | Reparto de un total en barras (`Progress`) con conteo y %; `toBreakdownItems(counts, labels)` arma los items. Uso: `components/campaigns/campaign-metrics.tsx` | ✓ |
-| `InfoTooltip`, `InfoTooltipList` | Ícono ⓘ con acento `tertiary` y tooltip de contenido rico; `InfoTooltipList` lista pares etiqueta / descripción. Uso: `components/donations/donation-form-fields.tsx` | Client |
+| `StatCard` | KPI: etiqueta, valor, aclaración e ícono opcionales. Uso: `components/institutions/institution-metrics.tsx` | ✓ |
+| `BreakdownList` | Reparto de un total en barras (`Progress`) con conteo y %, en 1 o 2 columnas; `toBreakdownItems(counts, labels)` arma los items. Uso: `components/campaigns/campaign-metrics.tsx` | ✓ |
+| `InfoTooltip`, `InfoTooltipList` | Ícono ⓘ con acento `tertiary` y tooltip de contenido rico; `InfoTooltipList` lista pares etiqueta / descripción, en 1 o 2 columnas. Uso: `components/donations/donation-form-fields.tsx` | Client |
 | `ImageInput` | Carga de una imagen: zona `border-dashed` que abre el selector y, con imagen, preview con Reemplazar / Quitar. Uso: `components/donations/donation-form-fields.tsx` | Client |
 | `ImagePreview` | Imagen con `next/image`; al clickearla abre un visor (`Dialog`) con zoom por pasos. Uso: `components/donations/view-donation-drawer.tsx` | Client |
 | `EmptyState` | Estado vacío sobre `ui/empty` (ícono, título, descripción, acción opcionales). Uso: `components/institutions/institution-metrics.tsx` | ✓ |
 | `IconHint` | Ícono indicador (no accionable) con tooltip y nombre accesible, para marcar un estado sin un badge. Uso: `components/campaigns/campaigns-data-table.tsx` | Client |
-| `GoalProgress` | Avance hacia una meta: barra + "actual / meta unidad · %". Uso: `components/campaigns/campaigns-data-table.tsx` | ✓ |
+| `CategoryBadge` | Badge de categoría con su tono e ícono. Uso: `components/campaigns/campaigns-data-table.tsx` | ✓ |
+| `GoalProgress` | Avance hacia una meta: barra + "actual / meta unidad · %". El % de un conteo va en `text-tertiary`. Uso: `components/campaigns/campaigns-data-table.tsx` | ✓ |
 
 Primitivos objetivo (se crean en `common/` la primera vez que se necesitan):
 

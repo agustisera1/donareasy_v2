@@ -45,7 +45,7 @@ export function TrendingCampaignCard({ campaign }: { campaign: CampaignWithInsti
           {campaign.progress.recent} donación(es) en los últimos 14 días
         </p>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="mt-auto">
         <Button asChild size="lg" className="bg-tertiary text-tertiary-foreground hover:bg-tertiary/90">
           <Link href={donateHref(campaign)}>
             <HandCoins />

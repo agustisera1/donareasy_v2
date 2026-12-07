@@ -23,7 +23,7 @@ import type { ServiceResult } from "@/lib/shared/result";
 import type { DonationWithRelations as Donation, RoleName } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { categorySchema } from "@/lib/validations";
-import { CategoryBadge } from "./category-badge";
+import { CategoryBadge } from "@/components/common/category-badge";
 import { CreateDonationDrawer } from "./create-donation-drawer";
 import { donationTypeTabs, parseDonationTypeTab, type InstitutionOption } from "./donation-form-model";
 import { EditDonationDrawer } from "./edit-donation-drawer";

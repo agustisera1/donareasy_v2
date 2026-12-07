@@ -5,6 +5,7 @@ import { ListFilterIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Command,
   CommandEmpty,
@@ -13,6 +14,7 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
+  CommandShortcut,
 } from "@/components/ui/command";
 import {
   Popover,
@@ -81,18 +83,18 @@ export function DataTableFacetedFilter<TData, TValue>({
           <CommandList>
             <CommandEmpty>Sin resultados.</CommandEmpty>
             <CommandGroup>
-              {options.map((option) => (
-                <CommandItem
-                  key={option.value}
-                  data-checked={selectedValues.has(option.value)}
-                  onSelect={() => toggle(option.value)}
-                >
-                  <span className="flex-1">{option.label}</span>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {facets.get(option.value) ?? 0}
-                  </span>
-                </CommandItem>
-              ))}
+              {options.map((option) => {
+                const checked = selectedValues.has(option.value);
+                return (
+                  <CommandItem key={option.value} data-checked={checked} onSelect={() => toggle(option.value)}>
+                    <Checkbox checked={checked} tabIndex={-1} aria-hidden className="pointer-events-none" />
+                    <span className="flex-1">{option.label}</span>
+                    <CommandShortcut className="tracking-normal tabular-nums">
+                      {facets.get(option.value) ?? 0}
+                    </CommandShortcut>
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
             {selectedValues.size > 0 && (
               <>

@@ -167,8 +167,11 @@ export function DonationFormFields({
               <Field data-invalid={!!errors.category}>
                 <div className="flex items-center gap-0.5">
                   <FieldLabel htmlFor="category">Categoría</FieldLabel>
-                  <InfoTooltip label="Qué incluye cada categoría">
-                    <InfoTooltipList items={DONATION_CATEGORIES.map((value) => categoryTranslations[value])} />
+                  <InfoTooltip label="Qué incluye cada categoría" className="sm:max-w-2xl">
+                    <InfoTooltipList
+                      columns={2}
+                      items={DONATION_CATEGORIES.map((value) => categoryTranslations[value])}
+                    />
                   </InfoTooltip>
                 </div>
                 <Controller

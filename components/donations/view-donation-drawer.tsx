@@ -11,7 +11,7 @@ import { StatCard } from "@/components/common/stat-card";
 import { categoryTranslations } from "@/lib/constants";
 import type { DonationWithRelations } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { CategoryBadge } from "./category-badge";
+import { CategoryBadge } from "@/components/common/category-badge";
 import { DeliveryMethodBadge } from "./delivery-method-badge";
 import { StatusBadge } from "./status-badge";
 

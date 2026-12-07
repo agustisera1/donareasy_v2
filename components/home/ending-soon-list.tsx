@@ -10,18 +10,18 @@ import type { DonorHome } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const daysLeftLabel = (days: number) =>
-  days === 0 ? "Vence hoy" : days === 1 ? "Vence mañana" : `Vence en ${days} días`;
+  days === 0 ? "Termina hoy" : days === 1 ? "Termina mañana" : `Termina en ${days} días`;
 
 export function EndingSoonList({ campaigns }: { campaigns: DonorHome["endingSoon"] }) {
   return (
     <Card className="gap-3 py-3 [--card-spacing:--spacing(3)]">
       <CardHeader>
-        <CardTitle>Vencen pronto</CardTitle>
-        <CardDescription>Campañas activas que terminan en las próximas dos semanas</CardDescription>
+        <CardTitle>Terminan pronto</CardTitle>
+        <CardDescription>Todavía estás a tiempo de donar a estas campañas antes de que cierren</CardDescription>
       </CardHeader>
       <CardContent>
         {campaigns.length === 0 ? (
-          <EmptyState icon={<CalendarClock />} title="No hay campañas por vencer" />
+          <EmptyState icon={<CalendarClock />} title="No hay campañas por terminar" />
         ) : (
           <ul className="divide-y">
             {campaigns.map((campaign) => (

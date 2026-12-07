@@ -1,3 +1,6 @@
+import type { LucideIcon } from "lucide-react";
+import { Apple, BookOpen, HeartPulse, Package, Shirt, Sofa, SprayCan, ToyBrick } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { categoryTranslations } from "@/lib/constants";
 import type { DonationCategory } from "@/lib/types";
@@ -13,9 +16,22 @@ const categoryTones: Record<DonationCategory, string> = {
   other: "bg-category-other/15 text-category-other dark:bg-category-other/20",
 };
 
+const categoryIcons: Record<DonationCategory, LucideIcon> = {
+  food: Apple,
+  clothing: Shirt,
+  hygiene: SprayCan,
+  school: BookOpen,
+  health: HeartPulse,
+  household: Sofa,
+  toys: ToyBrick,
+  other: Package,
+};
+
 export function CategoryBadge({ category }: { category: DonationCategory }) {
+  const Icon = categoryIcons[category];
   return (
     <Badge className={categoryTones[category]}>
+      <Icon data-icon="inline-start" aria-hidden />
       {categoryTranslations[category].label}
     </Badge>
   );

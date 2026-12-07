@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { IconHint } from "@/components/common/icon-hint";
+import { CategoryBadge } from "@/components/common/category-badge";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DataTable } from "@/components/common/data-table";
 import { DataTableColumnHeader } from "@/components/common/data-table-column-header";
@@ -102,7 +103,7 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
       enableSorting: false,
       filterFn: "arrIncludesSome",
       header: "Pide",
-      cell: ({ row }) => categoryLabels[row.original.category],
+      cell: ({ row }) => <CategoryBadge category={row.original.category} />,
     },
     {
       id: "progress",

@@ -14,7 +14,7 @@ export function GoalProgress({ current, goal, unit }: GoalProgressProps) {
     <div className="min-w-32 space-y-1.5">
       <Progress value={percentage} aria-label={`${current} de ${goal} ${unit}`} />
       <p className="text-xs tabular-nums text-muted-foreground">
-        {current} / {goal} {unit} · {percentage}%
+        {current} / {goal} {unit} · <span className="font-semibold text-tertiary">{percentage}%</span>
       </p>
     </div>
   );
