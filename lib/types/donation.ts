@@ -23,7 +23,7 @@ export type Donation = {
   attachment_url: string; // text NOT NULL
   status: DonationStatus; // text DEFAULT 'pending'::text
   delivery_method: DeliveryMethod; // text NOT NULL
-  category: DonationCategory; // text NOT NULL
+  category: DonationCategory; // donation_category NOT NULL
   institution_id: string | null; // uuid, NULL para donaciones abiertas
   campaign_id: string | null; // uuid, campaña desde la que se donó (opcional)
 };

@@ -7,17 +7,19 @@ import { DetailCard } from "@/components/common/detail-card";
 import { DetailItem, DetailList } from "@/components/common/detail-list";
 import { DrawerLayout } from "@/components/common/drawer-layout";
 import { StatCard } from "@/components/common/stat-card";
+import { isActive } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { CampaignStatusBadge } from "./campaign-status-badge";
 
 interface ViewCampaignDrawerProps {
   campaign: CampaignWithInstitution;
+  today: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function ViewCampaignDrawer({ campaign, open, onOpenChange }: ViewCampaignDrawerProps) {
+export function ViewCampaignDrawer({ campaign, today, open, onOpenChange }: ViewCampaignDrawerProps) {
   return (
     <DrawerLayout
       open={open}
@@ -41,7 +43,7 @@ export function ViewCampaignDrawer({ campaign, open, onOpenChange }: ViewCampaig
           <div className="space-y-3">
             <DetailList>
               <DetailItem label="Estado">
-                <CampaignStatusBadge finished={campaign.finished} />
+                <CampaignStatusBadge finished={!isActive(campaign, today)} />
               </DetailItem>
             </DetailList>
             <p className="whitespace-pre-line text-muted-foreground">{campaign.description}</p>

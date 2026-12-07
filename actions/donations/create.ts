@@ -2,9 +2,11 @@
 
 import { authorize } from "@/lib/auth/authorize";
 import { donorAttachmentPrefix, isAttachmentOf } from "@/lib/policies/attachment";
+import { isActive } from "@/lib/policies/campaign";
 import { fail, unexpected, type ServiceResult } from "@/lib/shared/result";
 import { revalidatePaths } from "@/lib/shared/revalidate";
 import { createClient } from "@/lib/supabase/server";
+import { todayISODate } from "@/lib/utils";
 import { createDonationSchema, type CreateDonationInput } from "@/lib/validations";
 
 export async function createDonation(
@@ -37,13 +39,13 @@ export async function createDonation(
   if (data.campaignId) {
     const { data: campaign, error } = await supabase
       .from("campaigns")
-      .select("institution_id, finished")
+      .select("institution_id, finished, termination_date")
       .eq("id", data.campaignId)
       .maybeSingle();
     if (error) return unexpected("[createDonation] campaign", error);
     if (!campaign || campaign.institution_id !== data.institutionId)
       return fail("NOT_FOUND", "Campaña no encontrada");
-    if (campaign.finished) return fail("CONFLICT", "La campaña ya finalizó");
+    if (!isActive(campaign, todayISODate())) return fail("CONFLICT", "La campaña ya finalizó");
   }
 
   const { data: file } = supabase.storage.from("donations").getPublicUrl(data.attachment.path);

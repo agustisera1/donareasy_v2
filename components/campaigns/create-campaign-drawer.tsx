@@ -18,7 +18,14 @@ export function CreateCampaignDrawer({ open, onOpenChange }: CreateCampaignDrawe
       submitLabel="Crear campaña"
       pendingLabel="Creando…"
       successMessage="Campaña creada"
-      defaultValues={{ type: "", description: "", quantity: "", termination_date: "" }}
+      defaultValues={{
+        type: "",
+        description: "",
+        category: "other",
+        goal: 10,
+        quantity: "",
+        termination_date: "",
+      }}
       onSubmit={createCampaign}
     />
   );

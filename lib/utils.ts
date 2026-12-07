@@ -29,6 +29,19 @@ export function formatDate(dateString: string | null, style: "long" | "short" = 
   return format(parseISO(dateString), pattern, { locale: es });
 }
 
+/** Fecha local de hoy en formato `yyyy-MM-dd`, la misma forma que las columnas `date`. */
+export const todayISODate = () => format(new Date(), "yyyy-MM-dd");
+
+/** Duración legible: "5 h" hasta 48 h, después en días ("3,5 días"). */
+export function formatHours(hours: number): string {
+  if (hours < 1) return "< 1 h";
+  if (hours < 48) return `${Math.round(hours)} h`;
+  return `${(hours / 24).toLocaleString("es-AR", { maximumFractionDigits: 1 })} días`;
+}
+
+/** Mes `yyyy-MM` como "dic 2026". */
+export const formatMonth = (month: string) => format(parseISO(`${month}-01`), "MMM yyyy", { locale: es });
+
 /**
  * Calcula el porcentaje de un valor respecto a un total
  * @param count - Valor a calcular el porcentaje

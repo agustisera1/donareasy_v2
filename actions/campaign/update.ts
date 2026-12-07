@@ -14,7 +14,7 @@ export async function updateCampaign(input: UpdateCampaignInput): Promise<Servic
   const parsed = updateCampaignSchema.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", parsed.error.issues[0].message);
 
-  const { campaignId, type, description, quantity, termination_date } = parsed.data;
+  const { campaignId, type, description, category, goal, quantity, termination_date } = parsed.data;
   const supabase = await createClient();
 
   // Dueño y estado esperado en el WHERE: una campaña finalizada o ajena no se toca.
@@ -23,6 +23,8 @@ export async function updateCampaign(input: UpdateCampaignInput): Promise<Servic
     .update({
       type,
       description,
+      category,
+      goal,
       quantity: quantity || null,
       termination_date: termination_date || null,
     })

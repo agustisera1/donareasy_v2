@@ -15,13 +15,15 @@ export async function createCampaign(
   const parsed = createCampaignSchema.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", parsed.error.issues[0].message);
 
-  const { type, description, quantity, termination_date } = parsed.data;
+  const { type, description, category, goal, quantity, termination_date } = parsed.data;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("campaigns")
     .insert({
       type,
       description,
+      category,
+      goal,
       quantity: quantity || null,
       termination_date: termination_date || null,
       start_date: new Date().toISOString().slice(0, 10),

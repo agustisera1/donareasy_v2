@@ -4,6 +4,7 @@ import {
   ChartLine,
   ChevronUp,
   HandCoins,
+  House,
   ListChecks,
   Loader2,
   User2,
@@ -34,6 +35,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Logo } from "@/components/logo";
 
 const items = [
+  {
+    title: "Inicio",
+    url: `/dashboard`,
+    icon: House,
+    role: "donor",
+  },
   {
     title: "Campañas",
     url: `/dashboard/campaigns`,

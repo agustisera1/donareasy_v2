@@ -22,6 +22,7 @@ async function CampaignsSection() {
     <CampaignsDataTable
       rows={result.ok ? result.data.campaigns : null}
       actor={result.ok ? { role: result.data.actor.role, entityId: result.data.actor.entityId } : null}
+      today={result.ok ? result.data.today : ""}
     />
   );
 }

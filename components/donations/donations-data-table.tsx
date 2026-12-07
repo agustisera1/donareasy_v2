@@ -17,12 +17,13 @@ import { acceptDonation } from "@/actions/donations/accept";
 import { cancelDonation } from "@/actions/donations/cancel";
 import { deliverDonation } from "@/actions/donations/deliver";
 import { metricsKeys } from "@/hooks/metrics-keys";
-import { categoryTranslations } from "@/lib/constants";
+import { categoryLabels } from "@/lib/constants";
 import { canAccept, canDeliver, canEditOrCancel, canReject } from "@/lib/policies/donation";
 import type { ServiceResult } from "@/lib/shared/result";
 import type { DonationWithRelations as Donation, RoleName } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
-import { CategoryBadge } from "./category-badge";
+import { categorySchema } from "@/lib/validations";
+import { CategoryBadge } from "@/components/common/category-badge";
 import { CreateDonationDrawer } from "./create-donation-drawer";
 import { donationTypeTabs, parseDonationTypeTab, type InstitutionOption } from "./donation-form-model";
 import { EditDonationDrawer } from "./edit-donation-drawer";
@@ -37,10 +38,7 @@ const statusOptions = [
   { value: "delivered", label: "Entregada" },
 ];
 
-const categoryOptions = (["supplies", "clothing", "food", "other"] as const).map((value) => ({
-  value,
-  label: categoryTranslations[value].label,
-}));
+const categoryOptions = Object.entries(categoryLabels).map(([value, label]) => ({ value, label }));
 
 type DonationsActor = { role: RoleName; entityId: string };
 type Panel = "create" | "view" | "edit" | "cancel" | "accept" | "reject" | "deliver" | null;
@@ -68,7 +66,11 @@ export function DonationsDataTable({ rows, actor, institutions }: DonationsDataT
   const campaignInstitutionId = searchParams.get("institution_id");
   const campaign =
     isDonor && campaignId && campaignInstitutionId
-      ? { campaignId, institutionId: campaignInstitutionId }
+      ? {
+          campaignId,
+          institutionId: campaignInstitutionId,
+          category: categorySchema.safeParse(searchParams.get("category")).data ?? null,
+        }
       : null;
 
   function open(next: Exclude<Panel, null>, donation?: Donation) {

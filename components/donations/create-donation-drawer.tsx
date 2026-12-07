@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { createDonation } from "@/actions/donations/create";
 import { metricsKeys } from "@/hooks/metrics-keys";
 import { uploadAttachments } from "@/lib/uploads/upload-attachments";
+import type { DonationCategory } from "@/lib/types";
 import { donationFormSchema, type DonationFormValues } from "@/lib/validations";
 import { DonationFormFields } from "./donation-form-fields";
 import {
@@ -19,7 +20,7 @@ import {
   type InstitutionOption,
 } from "./donation-form-model";
 
-export type DonationCampaign = { campaignId: string; institutionId: string };
+export type DonationCampaign = { campaignId: string; institutionId: string; category: DonationCategory | null };
 
 interface CreateDonationDrawerProps {
   open: boolean;
@@ -35,7 +36,11 @@ export function CreateDonationDrawer({
   campaign,
 }: CreateDonationDrawerProps) {
   const queryClient = useQueryClient();
-  const defaultValues = { ...emptyDonationForm, institutionId: campaign?.institutionId ?? "" };
+  const defaultValues = {
+    ...emptyDonationForm,
+    institutionId: campaign?.institutionId ?? "",
+    category: campaign?.category ?? emptyDonationForm.category,
+  };
   const form = useForm<DonationFormValues>({
     resolver: zodResolver(donationFormSchema),
     defaultValues,

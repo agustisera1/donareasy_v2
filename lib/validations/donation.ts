@@ -1,10 +1,12 @@
 import * as z from "zod";
 
+import { DONATION_CATEGORIES } from "@/lib/types/donation-types";
+
 import { attachmentFileSchema } from "./upload";
 
 export const donationTypeSchema = z.enum(["money", "goods"]);
 export const deliveryMethodSchema = z.enum(["pickup", "shipment", "agreement", "transfer"]);
-export const categorySchema = z.enum(["supplies", "clothing", "food", "other"]);
+export const categorySchema = z.enum(DONATION_CATEGORIES);
 
 // ---------- Form (crear, editar e invitado) ----------
 

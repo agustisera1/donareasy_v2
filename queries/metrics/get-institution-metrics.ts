@@ -3,13 +3,13 @@ import "server-only";
 import { authorize } from "@/lib/auth/authorize";
 import { fail, unexpected, type ServiceResult } from "@/lib/shared/result";
 import { createClient } from "@/lib/supabase/server";
-import type { DonationMetrics } from "@/lib/types";
+import type { InstitutionMetrics } from "@/lib/types";
 import { institutionMetricsSchema, type InstitutionMetricsInput } from "@/lib/validations";
-import { loadDonationMetrics } from "./shared";
+import { loadInstitutionMetrics } from "./shared";
 
 export async function getInstitutionMetrics(
   input: InstitutionMetricsInput,
-): Promise<ServiceResult<DonationMetrics>> {
+): Promise<ServiceResult<InstitutionMetrics>> {
   const auth = await authorize("institutions:list");
   if (!auth.ok) return auth;
 
@@ -28,5 +28,5 @@ export async function getInstitutionMetrics(
   if (!institution) return fail("NOT_FOUND", "Institución no encontrada");
 
   const scope = institutionId === auth.data.entityId ? "full" : "public";
-  return loadDonationMetrics(supabase, scope, institutionId);
+  return loadInstitutionMetrics(supabase, scope, institutionId);
 }

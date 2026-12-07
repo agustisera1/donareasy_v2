@@ -30,7 +30,7 @@ export function CampaignMetricsDrawer({ campaign, open, onOpenChange }: Campaign
       ) : isPending ? (
         <Skeleton className="h-72 w-full" />
       ) : (
-        <CampaignMetrics metrics={metrics} />
+        <CampaignMetrics metrics={metrics} received={campaign.progress.received} goal={campaign.goal} />
       )}
     </DrawerLayout>
   );

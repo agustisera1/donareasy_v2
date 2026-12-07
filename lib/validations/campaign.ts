@@ -1,5 +1,7 @@
 import * as z from "zod";
 
+import { DONATION_CATEGORIES } from "@/lib/types/donation-types";
+
 const campaignFields = {
   type: z
     .string()
@@ -11,6 +13,12 @@ const campaignFields = {
     .trim()
     .min(10, "La descripción debe tener al menos 10 caracteres")
     .max(2000, "La descripción no puede exceder 2000 caracteres"),
+  category: z.enum(DONATION_CATEGORIES, "Elegí una categoría"),
+  goal: z
+    .number("Ingresá una meta")
+    .int("La meta debe ser un número entero")
+    .positive("La meta debe ser mayor a 0")
+    .max(10000, "La meta no puede superar las 10.000 donaciones"),
   quantity: z.string().trim().max(100, "La cantidad no puede exceder 100 caracteres").optional(),
   termination_date: z
     .string()

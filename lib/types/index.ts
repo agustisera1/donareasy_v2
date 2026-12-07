@@ -7,6 +7,7 @@ export * from "./donation";
 export * from "./donation-types";
 export * from "./donor";
 export * from "./good";
+export * from "./home";
 export * from "./institution";
 export * from "./metrics";
 export * from "./role";

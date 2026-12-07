@@ -4,10 +4,10 @@ import { cacheLife } from "next/cache";
 import { authorize } from "@/lib/auth/authorize";
 import type { ServiceResult } from "@/lib/shared/result";
 import { createClient } from "@/lib/supabase/server";
-import type { DonationMetrics } from "@/lib/types";
-import { loadDonationMetrics } from "./shared";
+import type { InstitutionMetrics } from "@/lib/types";
+import { loadInstitutionMetrics } from "./shared";
 
-export async function getMyInstitutionMetrics(): Promise<ServiceResult<DonationMetrics>> {
+export async function getMyInstitutionMetrics(): Promise<ServiceResult<InstitutionMetrics>> {
   "use cache: private";
   cacheLife("minutes");
 
@@ -15,5 +15,5 @@ export async function getMyInstitutionMetrics(): Promise<ServiceResult<DonationM
   if (!auth.ok) return auth;
 
   const supabase = await createClient();
-  return loadDonationMetrics(supabase, "full", auth.data.entityId);
+  return loadInstitutionMetrics(supabase, "full", auth.data.entityId);
 }

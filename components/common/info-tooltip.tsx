@@ -39,11 +39,12 @@ export function InfoTooltip({ label, children, side, className }: InfoTooltipPro
 
 interface InfoTooltipListProps {
   items: { label: string; description: string }[];
+  columns?: 1 | 2;
 }
 
-export function InfoTooltipList({ items }: InfoTooltipListProps) {
+export function InfoTooltipList({ items, columns = 1 }: InfoTooltipListProps) {
   return (
-    <div className="space-y-3">
+    <div className={cn("grid gap-3", columns === 2 && "sm:grid-cols-2 sm:gap-x-6")}>
       {items.map((item) => (
         <div key={item.label}>
           <p className="text-sm font-semibold">{item.label}</p>

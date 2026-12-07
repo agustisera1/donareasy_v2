@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 
 function getHeaderContent(pathname: string) {
   switch (pathname) {
+    case "/dashboard":
+      return ["Inicio", "Tu racha, el impacto de lo que donaste y las campañas que más necesitan ayuda ahora."];
     case "/dashboard/donations":
       return ["Donaciones", "Las donaciones son aportes de dinero o bienes que hacés a una institución, directamente o a través de una campaña. Podés ver en qué estado está cada una (pendiente, aceptada o rechazada) y su detalle."];
     case "/dashboard/campaigns":

@@ -1,3 +1,5 @@
+import type { DonationCategory } from "./donation-types";
+
 /**
  * Tipo para la entidad Campaign
  * Basado en la tabla public.campaigns
@@ -11,7 +13,15 @@ export type Campaign = {
   quantity: string | null; // text (nullable)
   institution_id: string; // uuid
   finished: boolean; // boolean NOT NULL DEFAULT false
+  category: DonationCategory; // donation_category NOT NULL
+  goal: number; // integer NOT NULL, donaciones aceptadas buscadas
 };
 
-export type CampaignWithInstitution = Campaign & { institution: { name: string } | null };
+/** Conteos de `campaign_progress()`: aceptadas/entregadas y no rechazadas de los últimos 14 días. */
+export type CampaignProgress = { received: number; recent: number };
+
+export type CampaignWithInstitution = Campaign & {
+  institution: { name: string } | null;
+  progress: CampaignProgress;
+};
 
