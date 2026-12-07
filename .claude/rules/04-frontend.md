@@ -27,7 +27,8 @@ components/<feature>/ Componentes de feature: componen common/ + ui/ + actions.
 Regla de dependencia: `feature → common → ui`. Un primitivo de `common/` **nunca** importa de una
 feature ni llama a una action: recibe datos y callbacks por props. Si algo de shadcn no alcanza, se
 envuelve en `common/`, no se edita en `ui/`. Una feature no importa de otra feature.
-Excepción: `CategoryBadge` vive en `common/` porque la categoría la comparten donaciones y campañas.
+Excepción: `CategoryBadge` y `StatusBadge` viven en `common/` porque categoría y estado los comparten
+varias features (donaciones, campañas, métricas).
 Excepción: `ui/tooltip.tsx` usa los tokens `--tooltip` / `--tooltip-foreground` en vez de
 `foreground` / `background` (al regenerarlo, reaplicar).
 
@@ -41,7 +42,7 @@ que falta. Un `dark:` legítimo solo ajusta la opacidad de un token existente (`
 `dark:bg-primary/20`), nunca introduce un color crudo.
 
 Estados de dominio (pendiente, aceptada, rechazada, entregada) y categorías se mapean a tokens
-semánticos en un solo lugar (p. ej. `status-badge.tsx`), no con clases sueltas en cada uso.
+semánticos en un solo lugar (`common/status-badge.tsx`, `common/category-badge.tsx`), no con clases sueltas en cada uso.
 
 ### Catálogo de `components/common/`
 
@@ -70,6 +71,7 @@ semánticos en un solo lugar (p. ej. `status-badge.tsx`), no con clases sueltas 
 | `EmptyState` | Estado vacío sobre `ui/empty` (ícono, título, descripción, acción opcionales). Uso: `components/institutions/institution-metrics.tsx` | ✓ |
 | `IconHint` | Ícono indicador (no accionable) con tooltip y nombre accesible, para marcar un estado sin un badge. Uso: `components/campaigns/campaigns-data-table.tsx` | Client |
 | `CategoryBadge` | Badge de categoría con su tono e ícono. Uso: `components/campaigns/campaigns-data-table.tsx` | ✓ |
+| `StatusBadge` | Badge de estado de donación con su tono; `statusBarTones` colorea las barras de `BreakdownList`. Uso: `components/donations/donations-data-table.tsx` | ✓ |
 | `GoalProgress` | Avance hacia una meta: barra + "actual / meta unidad · %". El % de un conteo va en `text-tertiary`. Uso: `components/campaigns/campaigns-data-table.tsx` | ✓ |
 
 Primitivos objetivo (se crean en `common/` la primera vez que se necesitan):

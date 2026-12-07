@@ -13,7 +13,7 @@ import type { DonationWithRelations } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { CategoryBadge } from "@/components/common/category-badge";
 import { DeliveryMethodBadge } from "./delivery-method-badge";
-import { StatusBadge } from "./status-badge";
+import { StatusBadge } from "@/components/common/status-badge";
 
 interface ViewDonationDrawerProps {
   donation: DonationWithRelations;

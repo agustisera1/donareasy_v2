@@ -14,6 +14,7 @@ import {
 } from "@/components/common/breakdown-list";
 import { EmptyState } from "@/components/common/empty-state";
 import { StatCard } from "@/components/common/stat-card";
+import { statusBarTones } from "@/components/common/status-badge";
 import { donationStatusTranslations } from "@/lib/constants";
 import type { InstitutionMetrics as Metrics } from "@/lib/types";
 import { calculatePercentage, formatCurrency, formatHours } from "@/lib/utils";
@@ -88,7 +89,7 @@ export function InstitutionMetrics({ metrics }: { metrics: Metrics }) {
       <div className="grid gap-3 @3xl:grid-cols-2">
         <BreakdownList
           title="Por estado"
-          items={toBreakdownItems(metrics.byStatus, donationStatusTranslations)}
+          items={toBreakdownItems(metrics.byStatus, donationStatusTranslations, statusBarTones)}
           total={metrics.total}
         />
         <TopCategories byCategory={metrics.byCategory} total={metrics.total} />

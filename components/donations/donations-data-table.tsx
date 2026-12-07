@@ -28,7 +28,7 @@ import { CreateDonationDrawer } from "./create-donation-drawer";
 import { donationTypeTabs, parseDonationTypeTab, type InstitutionOption } from "./donation-form-model";
 import { EditDonationDrawer } from "./edit-donation-drawer";
 import { RejectDonationDialog } from "./reject-donation-dialog";
-import { StatusBadge } from "./status-badge";
+import { StatusBadge } from "@/components/common/status-badge";
 import { ViewDonationDrawer } from "./view-donation-drawer";
 
 const statusOptions = [
