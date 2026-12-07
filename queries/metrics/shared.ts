@@ -8,7 +8,6 @@ import {
   type DonationCategory,
   type DonationMetrics,
   type DonationStatus,
-  type InstitutionKpis,
   type InstitutionMetrics,
   type MetricsScope,
 } from "@/lib/types";
@@ -70,8 +69,6 @@ type KpisRow = {
   stale_pending: number;
   donors: number;
   recurring_donors: number;
-  monthly: InstitutionKpis["monthly"];
-  top_campaigns: InstitutionKpis["topCampaigns"];
 };
 
 export async function loadInstitutionMetrics(
@@ -96,10 +93,7 @@ export async function loadInstitutionMetrics(
         deliveryHours: row.delivery_hours,
         stalePending: row.stale_pending,
         donors: row.donors,
-        recurringDonors: row.recurring_donors,
-        monthly: row.monthly,
-        topCampaigns: row.top_campaigns,
-      },
+        recurringDonors: row.recurring_donors,      },
     },
   };
 }
