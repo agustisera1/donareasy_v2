@@ -1,16 +1,45 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { HandCoins, TrendingUp } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { GoalProgress } from "@/components/common/goal-progress";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "@/components/ui/carousel";
 import { categoryLabels } from "@/lib/constants";
 import { donateHref } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution } from "@/lib/types";
 
-export function TrendingCampaignCard({ campaign }: { campaign: CampaignWithInstitution | null }) {
-  if (!campaign)
+export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithInstitution[] }) {
+  const [api, setApi] = useState<CarouselApi>();
+  const index = useSyncExternalStore(
+    (onChange) => {
+      api?.on("select", onChange);
+      return () => api?.off("select", onChange);
+    },
+    () => api?.selectedScrollSnap() ?? 0,
+    () => 0,
+  );
+
+  if (campaigns.length === 0)
     return (
       <Card className="justify-center">
         <EmptyState
@@ -28,11 +57,39 @@ export function TrendingCampaignCard({ campaign }: { campaign: CampaignWithInsti
 
   return (
     <Card className="gap-3 border-tertiary/40 py-3 [--card-spacing:--spacing(3)]">
+      <Carousel opts={{ loop: true }} setApi={setApi} className="flex flex-1 flex-col gap-3 *:data-[slot=carousel-content]:flex-1"
+      >
+        <CardHeader>
+          <CardDescription className="flex items-center gap-1.5 font-medium text-tertiary">
+            <TrendingUp className="size-4" />
+            En tendencia
+          </CardDescription>
+          {campaigns.length > 1 && (
+            <CardAction className="flex items-center gap-2">
+              <CarouselPrevious className="static" aria-label="Campaña anterior" />
+              <span aria-live="polite" className="text-xs text-muted-foreground tabular-nums">
+                {index + 1} / {campaigns.length}
+              </span>
+              <CarouselNext className="static" aria-label="Siguiente campaña" />
+            </CardAction>
+          )}
+        </CardHeader>
+        <CarouselContent className="h-full">
+          {campaigns.map((campaign) => (
+            <CarouselItem key={campaign.id} className="flex flex-col gap-3">
+              <TrendingCampaignSlide campaign={campaign} />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </Carousel>
+    </Card>
+  );
+}
+
+function TrendingCampaignSlide({ campaign }: { campaign: CampaignWithInstitution }) {
+  return (
+    <>
       <CardHeader>
-        <CardDescription className="flex items-center gap-1.5 font-medium text-tertiary">
-          <TrendingUp className="size-4" />
-          En tendencia
-        </CardDescription>
         <CardTitle className="text-lg">{campaign.type}</CardTitle>
         <CardDescription>
           {campaign.institution?.name ?? "Institución"} · Pide {categoryLabels[campaign.category].toLowerCase()}
@@ -53,6 +110,6 @@ export function TrendingCampaignCard({ campaign }: { campaign: CampaignWithInsti
           </Link>
         </Button>
       </CardFooter>
-    </Card>
+    </>
   );
 }

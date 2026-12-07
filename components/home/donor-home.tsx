@@ -62,7 +62,7 @@ export function DonorHome({ home }: { home: DonorHomeData | null }) {
         />
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
-        <TrendingCampaignCard campaign={home.trending} />
+        <TrendingCampaignCard campaigns={home.trending} />
         {neededTotal === 0 ? (
           <Card className="justify-center">
             <EmptyState
