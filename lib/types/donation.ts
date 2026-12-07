@@ -1,3 +1,4 @@
+import type { Donor } from "./donor";
 import type {
   DeliveryMethod,
   DonationCategory,
@@ -31,5 +32,5 @@ export type Donation = {
 // Fila de la lista con los joins que muestra la UI.
 export type DonationWithRelations = Donation & {
   campaign: { type: string } | null;
-  donor: { name: string; lastname: string; phone: string } | null;
+  donor: Pick<Donor, "name" | "lastname" | "phone" | "email" | "is_guest"> | null;
 };

@@ -39,7 +39,7 @@ Estados:
 | Cancelar donación (donante) | Listo | — | Borra la donación propia mientras está pendiente. `ConfirmDialog` |
 | Aceptar / rechazar / entregar | Listo | — | Estado esperado en el `WHERE` (sin carrera). Rechazar exige motivo. Las abiertas no se pueden rechazar |
 | Tomar donaciones abiertas | Listo | — | — |
-| Donar como invitado | Listo | — | RPC `create_guest_donation`: consume el token y crea donante y donación en una transacción (sin doble submit ni donante huérfano). El link vencido redirige a `/donate?expired=1`, que muestra un aviso. Remitente `onboarding@resend.dev`: solo entrega al mail dueño de la cuenta de Resend. Falta probar la API key de Resend |
+| Donar como invitado | Listo | — | RPC `create_guest_donation`: consume el token y crea donante y donación en una transacción (sin doble submit ni donante huérfano). El link vencido redirige a `/donate?expired=1`, que muestra un aviso. Remitente `onboarding@resend.dev`: solo entrega al mail dueño de la cuenta de Resend. Probado con Resend: el invitado ve su email y la etiqueta "Invitado" en el detalle |
 | Directorio de instituciones | Listo | — | Excluye a la institución propia de la lista |
 | Detalle de institución | Listo | — | — |
 | Métricas de institución (drawer) | Listo | — | — |
@@ -61,7 +61,7 @@ Usuarios del seed (`npm run db:seed`), todos con password `demo1234`: `hogar@dem
 | 3 | Lucía abre las métricas públicas del Hogar en el directorio | Listo |
 | 4 | Hogar acepta y marca como entregada la donación | Listo |
 | 5 | Hogar ve sus métricas completas | Listo |
-| 6 | Un invitado pide el link por mail (al de la cuenta de Resend) y dona | Listo. Falta probar la API key de Resend |
+| 6 | Un invitado pide el link por mail (al de la cuenta de Resend) y dona | Listo. Probado con Resend: el invitado ve su email y la etiqueta "Invitado" en el detalle |
 
 ## 3. Cortes a cerrar para la demo
 
