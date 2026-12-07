@@ -67,6 +67,7 @@ semánticos en un solo lugar (p. ej. `status-badge.tsx`), no con clases sueltas 
 | `ImageInput` | Carga de una imagen: zona `border-dashed` que abre el selector y, con imagen, preview con Reemplazar / Quitar. Uso: `components/donations/donation-form-fields.tsx` | Client |
 | `ImagePreview` | Imagen con `next/image`; al clickearla abre un visor (`Dialog`) con zoom por pasos. Uso: `components/donations/view-donation-drawer.tsx` | Client |
 | `EmptyState` | Estado vacío sobre `ui/empty` (ícono, título, descripción, acción opcionales). Uso: `components/institutions/institution-metrics.tsx` | ✓ |
+| `IconHint` | Ícono indicador (no accionable) con tooltip y nombre accesible, para marcar un estado sin un badge. Uso: `components/campaigns/campaigns-data-table.tsx` | Client |
 | `GoalProgress` | Avance hacia una meta: barra + "actual / meta unidad · %". Uso: `components/campaigns/campaigns-data-table.tsx` | ✓ |
 
 Primitivos objetivo (se crean en `common/` la primera vez que se necesitan):

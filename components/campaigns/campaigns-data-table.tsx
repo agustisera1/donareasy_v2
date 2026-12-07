@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ChartLine, Check, Edit, Eye, HandCoins } from "lucide-react";
+import { CalendarClock, ChartLine, Check, Edit, Eye, HandCoins, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { IconHint } from "@/components/common/icon-hint";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DataTable } from "@/components/common/data-table";
 import { DataTableColumnHeader } from "@/components/common/data-table-column-header";
@@ -18,7 +18,7 @@ import { finishCampaign } from "@/actions/campaign/finish";
 import { categoryLabels } from "@/lib/constants";
 import { donateHref, endsWithin, ENDING_SOON_DAYS, isActive, trendingCampaign } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution as Campaign, RoleName } from "@/lib/types";
-import { calculatePercentage, cn, formatDate } from "@/lib/utils";
+import { calculatePercentage, formatDate } from "@/lib/utils";
 import { CampaignMetricsDrawer } from "./campaign-metrics-drawer";
 import { CampaignStatusBadge } from "./campaign-status-badge";
 import { CreateCampaignDrawer } from "./create-campaign-drawer";
@@ -26,8 +26,8 @@ import { EditCampaignDrawer } from "./edit-campaign-drawer";
 import { ViewCampaignDrawer } from "./view-campaign-drawer";
 
 const viewOptions = [
-  { value: "all", label: "Todas" },
   { value: "mine", label: "Mis campañas" },
+  { value: "all", label: "Todas" },
 ] as const;
 
 const statusOptions = [
@@ -54,10 +54,10 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
   const selected = rows?.find((campaign) => campaign.id === selectedId) ?? null;
   const trendingId = rows ? trendingCampaign(rows, today)?.id : undefined;
   const isInstitution = actor?.role === "institution";
-  const visibleRows =
-    view === "mine" && isInstitution
-      ? rows?.filter((campaign) => campaign.institution_id === actor.entityId)
-      : rows;
+  const showMine = view === "mine" && isInstitution;
+  const visibleRows = showMine
+    ? rows?.filter((campaign) => campaign.institution_id === actor.entityId)
+    : rows;
 
   function open(next: Exclude<Panel, null>, campaign?: Campaign) {
     if (campaign) setSelectedId(campaign.id);
@@ -83,10 +83,10 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
       accessorKey: "type",
       header: ({ column }) => <DataTableColumnHeader column={column} title="Nombre" />,
       cell: ({ row }) => (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <span className="font-medium">{row.original.type}</span>
           {row.original.id === trendingId && (
-            <Badge className="bg-tertiary/15 text-tertiary dark:bg-tertiary/20">En tendencia</Badge>
+            <IconHint label="En tendencia" icon={<TrendingUp />} className="text-tertiary" />
           )}
         </div>
       ),
@@ -118,9 +118,14 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
       enableSorting: false,
       cell: ({ row }) =>
         row.original.termination_date ? (
-          <span className={cn(endsWithin(row.original, today, ENDING_SOON_DAYS) && "font-medium text-warning")}>
-            {formatDate(row.original.termination_date)}
-          </span>
+          endsWithin(row.original, today, ENDING_SOON_DAYS) ? (
+            <span className="flex items-center gap-1.5 font-medium text-warning">
+              {formatDate(row.original.termination_date)}
+              <IconHint label={`Vence en los próximos ${ENDING_SOON_DAYS} días`} icon={<CalendarClock />} />
+            </span>
+          ) : (
+            formatDate(row.original.termination_date)
+          )
         ) : (
           "Sin especificar"
         ),
@@ -177,7 +182,7 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
         columns={columns}
         data={visibleRows ?? []}
         errorMessage={rows ? null : "No se pudieron cargar las campañas. Recargá la página."}
-        emptyMessage={view === "mine" ? "Todavía no creaste campañas" : "No hay campañas disponibles"}
+        emptyMessage={showMine ? "Todavía no creaste campañas" : "No hay campañas disponibles"}
         countLabel={(count) => `${count} campaña(s)`}
         toolbar={isInstitution && <DataTableTabs param="view" options={viewOptions} value={view} />}
         actions={

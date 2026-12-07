@@ -18,6 +18,14 @@ export function endsWithin(campaign: CampaignState, today: string, days: number)
   return isActive(campaign, today) && left !== null && left <= days;
 }
 
+// Activas primero y, dentro de cada grupo, más donaciones recientes primero; la en tendencia queda arriba.
+export function byRecentActivity<T extends CampaignWithInstitution>(campaigns: T[], today: string): T[] {
+  return campaigns.toSorted(
+    (a, b) =>
+      Number(isActive(b, today)) - Number(isActive(a, today)) || b.progress.recent - a.progress.recent,
+  );
+}
+
 // La activa con más donaciones no rechazadas en los últimos 14 días; ninguna si nadie donó.
 export function trendingCampaign<T extends CampaignWithInstitution>(campaigns: T[], today: string): T | null {
   let top: T | null = null;

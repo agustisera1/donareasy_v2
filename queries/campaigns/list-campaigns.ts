@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife } from "next/cache";
 import { authorize, type Actor } from "@/lib/auth/authorize";
+import { byRecentActivity } from "@/lib/policies/campaign";
 import { createClient } from "@/lib/supabase/server";
 import type { ServiceResult } from "@/lib/shared/result";
 import type { CampaignWithInstitution } from "@/lib/types";
@@ -19,5 +20,6 @@ export async function listCampaigns(): Promise<ServiceResult<CampaignList>> {
 
   const result = await loadCampaigns(await createClient());
   if (!result.ok) return result;
-  return { ok: true, data: { campaigns: result.data, actor: auth.data, today: todayISODate() } };
+  const today = todayISODate();
+  return { ok: true, data: { campaigns: byRecentActivity(result.data, today), actor: auth.data, today } };
 }
