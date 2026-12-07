@@ -13,10 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { categoryLabels } from "@/lib/constants";
 import type { ServiceResult } from "@/lib/shared/result";
-import type { DonationCategory } from "@/lib/types";
+import { DONATION_CATEGORIES } from "@/lib/types";
 import { createCampaignSchema, type CreateCampaignInput } from "@/lib/validations";
-
-const CATEGORIES: DonationCategory[] = ["supplies", "clothing", "food", "other"];
 
 interface CampaignFormDrawerProps {
   open: boolean;
@@ -120,7 +118,7 @@ export function CampaignFormDrawer({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {CATEGORIES.map((category) => (
+                  {DONATION_CATEGORIES.map((category) => (
                     <SelectItem key={category} value={category}>
                       {categoryLabels[category]}
                     </SelectItem>

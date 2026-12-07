@@ -13,13 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { categoryTranslations, deliveryMethodTranslations } from "@/lib/constants";
-import type { DonationCategory, DeliveryMethod } from "@/lib/types";
+import { DONATION_CATEGORIES, type DeliveryMethod } from "@/lib/types";
 import { ATTACHMENT_MIME_TYPES, type DonationFormValues } from "@/lib/validations";
 import type { InstitutionOption } from "./donation-form-model";
 
 const GOODS_DELIVERY_METHODS: DeliveryMethod[] = ["pickup", "shipment", "agreement"];
-const CATEGORIES: DonationCategory[] = ["supplies", "clothing", "food", "other"];
-
 interface DonationFormFieldsProps {
   form: UseFormReturn<DonationFormValues>;
   /** `edit` oculta institución y tipo: no cambian después de crear la donación. */
@@ -170,7 +168,7 @@ export function DonationFormFields({
                 <div className="flex items-center gap-0.5">
                   <FieldLabel htmlFor="category">Categoría</FieldLabel>
                   <InfoTooltip label="Qué incluye cada categoría">
-                    <InfoTooltipList items={CATEGORIES.map((value) => categoryTranslations[value])} />
+                    <InfoTooltipList items={DONATION_CATEGORIES.map((value) => categoryTranslations[value])} />
                   </InfoTooltip>
                 </div>
                 <Controller
@@ -182,7 +180,7 @@ export function DonationFormFields({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {CATEGORIES.map((value) => (
+                        {DONATION_CATEGORIES.map((value) => (
                           <SelectItem key={value} value={value}>
                             {categoryTranslations[value].label}
                           </SelectItem>

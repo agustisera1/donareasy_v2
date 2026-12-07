@@ -39,25 +39,44 @@ export const categoryTranslations: Record<
   DonationCategory,
   { label: string; description: string }
 > = {
-  supplies: {
-    label: "Herramientas, útiles o materiales",
-    description:
-      "Ejemplos: útiles escolares (cuadernos, lápices, mochilas), herramientas de construcción (martillos, destornilladores, tornillos), materiales de oficina (papel, carpetas, bolígrafos), materiales de limpieza (detergentes, escobas, trapos), etc.",
-  },
-  clothing: {
-    label: "Ropa, abrigos o accesorios",
-    description:
-      "Ejemplos: ropa de abrigo (camperas, bufandas, guantes), calzado (zapatos, botas, zapatillas), ropa de cama (sábanas, mantas, almohadas), accesorios (cinturones, carteras, gorros), ropa de todas las edades y talles, etc.",
-  },
   food: {
     label: "Alimentos",
     description:
-      "Ejemplos: alimentos no perecederos (arroz, fideos, legumbres), productos enlatados (atún, tomate, maíz), productos de limpieza e higiene personal (jabón, shampoo, pasta dental), productos para bebés (leche en polvo, pañales), etc.",
+      "Ejemplos: alimentos no perecederos (arroz, fideos, legumbres), enlatados (atún, tomate, choclo), leche en polvo, aceite, yerba, azúcar, etc.",
+  },
+  clothing: {
+    label: "Ropa y calzado",
+    description:
+      "Ejemplos: ropa de abrigo (camperas, bufandas, guantes), calzado (zapatillas, botas), ropa de cama (sábanas, frazadas), ropa de todas las edades y talles, etc.",
+  },
+  hygiene: {
+    label: "Higiene y limpieza",
+    description:
+      "Ejemplos: jabón, shampoo, pasta dental, pañales, toallitas, productos de gestión menstrual, detergente, lavandina, trapos, etc.",
+  },
+  school: {
+    label: "Útiles escolares y libros",
+    description:
+      "Ejemplos: cuadernos, lápices, mochilas, cartucheras, libros de texto y de lectura, materiales de librería, etc.",
+  },
+  health: {
+    label: "Salud",
+    description:
+      "Ejemplos: botiquines, gasas, alcohol, termómetros, sillas de ruedas, muletas, anteojos, medicamentos de venta libre sin vencer, etc.",
+  },
+  household: {
+    label: "Muebles y electrodomésticos",
+    description:
+      "Ejemplos: camas, colchones, mesas, sillas, heladeras, cocinas, estufas, ventiladores, vajilla, etc.",
+  },
+  toys: {
+    label: "Juguetes y recreación",
+    description:
+      "Ejemplos: juguetes, juegos de mesa, pelotas, artículos deportivos, materiales de arte y manualidades, etc.",
   },
   other: {
-    label: "Otra",
-    description:
-      "Para donaciones que no encajan en las categorías anteriores. Ejemplos: muebles, electrodomésticos, juguetes, libros, medicamentos (con receta), equipamiento médico, etc.",
+    label: "Otros",
+    description: "Para donaciones que no encajan en las categorías anteriores.",
   },
 };
 

@@ -99,12 +99,14 @@ const GUESTS = [
 const CAMPAIGNS = [
   ["Alimentos", "Necesitamos leche, fideos y arroz para las meriendas de la semana.", "200 kg", "food", 12],
   ["Ropa", "Campaña de abrigo: camperas, buzos y frazadas para el invierno.", "150 prendas", "clothing", 10],
-  ["Útiles escolares", "Cuadernos, lápices y mochilas para el inicio de clases.", "80 kits", "supplies", 8],
-  ["Higiene", "Pañales, jabón, shampoo y pasta dental para los chicos del hogar.", "100 unidades", "supplies", 15],
+  ["Útiles escolares", "Cuadernos, lápices y mochilas para el inicio de clases.", "80 kits", "school", 8],
+  ["Higiene", "Pañales, jabón, shampoo y pasta dental para los chicos del hogar.", "100 unidades", "hygiene", 15],
   ["Merienda", "Galletitas, cacao y azúcar para la merienda de la tarde.", "120 kg", "food", 10],
+  ["Botiquín", "Gasas, alcohol, termómetros y curitas para la enfermería del comedor.", "30 botiquines", "health", 6],
+  ["Juguetes", "Juguetes en buen estado para el Día de las Infancias.", null, "toys", 6],
+  ["Equipamiento del comedor", "Mesas, sillas y una heladera para el salón donde comen los chicos.", "20 artículos", "household", 5],
+  ["Biblioteca", "Libros de cuentos y de texto para armar la biblioteca del hogar.", "200 libros", "school", 8],
   ["Frazadas", "Frazadas y acolchados para las noches de frío.", "80 unidades", "clothing", 8],
-  ["Biblioteca", "Libros de cuentos y de texto para armar la biblioteca del hogar.", "200 libros", "other", 8],
-  ["Juguetes", "Juguetes en buen estado para el Día de las Infancias.", null, "other", 6],
   ["Calzado", "Zapatillas para chicos de 6 a 14 años, talles 28 a 40.", "60 pares", "clothing", 6],
 ];
 
@@ -114,15 +116,21 @@ const GOODS = [
   ["clothing", "Bolsa de ropa infantil", "Bodies y remeras de bebé, lavados y ordenados.", "ropa-infantil.jpg"],
   ["food", "Caja de alimentos no perecederos", "Conservas de arvejas, fideos y arroz.", "alimentos.jpg"],
   ["food", "Leche en polvo", "Diez latas de 800 g.", "leche-en-polvo.jpg"],
-  ["supplies", "Útiles escolares", "Cuadernos, lápices de colores, tijera y plasticola.", "utiles.jpg"],
-  ["supplies", "Pañales", "Tres paquetes de pañales descartables.", "panales.jpg"],
-  ["other", "Juegos de mesa", "Varios juegos completos.", "juegos-de-mesa.jpg"],
-  ["other", "Libros infantiles", "Una caja con 20 libros.", "libros.jpg"],
+  ["school", "Útiles escolares", "Cuadernos, lápices de colores, tijera y plasticola.", "utiles.jpg"],
+  ["hygiene", "Pañales", "Tres paquetes de pañales descartables.", "panales.jpg"],
+  ["toys", "Juegos de mesa", "Varios juegos completos.", "juegos-de-mesa.jpg"],
+  ["school", "Libros infantiles", "Una caja con 20 libros.", "libros.jpg"],
+  ["health", "Botiquín de primeros auxilios", "Gasas, vendas, alcohol y un termómetro digital.", null],
+  ["health", "Silla de ruedas", "Plegable, en buen estado.", null],
+  ["household", "Heladera", "Heladera con freezer, funcionando.", null],
+  ["household", "Mesa y seis sillas", "De madera, para el comedor.", null],
+  ["toys", "Pelotas de fútbol", "Cinco pelotas número 5.", null],
 ];
 
 async function uploadAssets(supabase) {
   const urls = {};
   for (const [, , , file] of GOODS) {
+    if (!file) continue;
     const body = await readFile(new URL(file, ASSETS_DIR));
     const path = `seed-${file}`;
     const { error } = await supabase.storage
@@ -208,8 +216,8 @@ function buildDonation(imageUrls, donorId, institutionId, ageDays, initialStatus
     donor_id: donorId,
     institution_id: institutionId,
     date_created: created.toISOString(),
-    attachment_url: isMoney ? "" : imageUrls[file],
-    attachment_name: isMoney ? null : file,
+    attachment_url: isMoney || !file ? "" : imageUrls[file],
+    attachment_name: isMoney || !file ? null : file,
     category: isMoney ? "other" : category,
     delivery_method: isMoney ? "transfer" : pick(["pickup", "shipment", "agreement"]),
     name: isMoney ? null : name,
@@ -298,7 +306,7 @@ async function seed() {
   );
 
   const imageUrls = await uploadAssets(supabase);
-  console.log(`✓ ${GOODS.length} imágenes subidas al bucket ${BUCKET}`);
+  console.log(`✓ ${GOODS.filter(([, , , file]) => file).length} imágenes subidas al bucket ${BUCKET}`);
 
   const donations = [];
   // Lucía y Martín donan todos los meses: racha de 7 meses en la portada.

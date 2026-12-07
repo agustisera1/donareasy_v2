@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
-import type { CampaignWithInstitution, DonationCategory } from "@/lib/types";
+import { emptyCategoryCounts, type CampaignWithInstitution } from "@/lib/types";
 
 type CampaignState = Pick<CampaignWithInstitution, "finished" | "termination_date">;
 
@@ -38,7 +38,7 @@ export function trendingCampaign<T extends CampaignWithInstitution>(campaigns: T
 
 // Donaciones que faltan para cubrir las metas de las campañas activas, por categoría.
 export function missingByCategory(campaigns: CampaignWithInstitution[], today: string) {
-  const missing: Record<DonationCategory, number> = { supplies: 0, clothing: 0, food: 0, other: 0 };
+  const missing = emptyCategoryCounts();
   for (const campaign of campaigns) {
     if (!isActive(campaign, today)) continue;
     missing[campaign.category] += Math.max(campaign.goal - campaign.progress.received, 0);

@@ -1,16 +1,19 @@
 import { Badge } from "@/components/ui/badge";
 import { categoryTranslations } from "@/lib/constants";
+import type { DonationCategory } from "@/lib/types";
 
-type Category = "supplies" | "clothing" | "food" | "other";
-
-const categoryTones: Record<Category, string> = {
-  supplies: "bg-category-supplies/15 text-category-supplies dark:bg-category-supplies/20",
-  clothing: "bg-category-clothing/15 text-category-clothing dark:bg-category-clothing/20",
+const categoryTones: Record<DonationCategory, string> = {
   food: "bg-category-food/15 text-category-food dark:bg-category-food/20",
+  clothing: "bg-category-clothing/15 text-category-clothing dark:bg-category-clothing/20",
+  hygiene: "bg-category-hygiene/15 text-category-hygiene dark:bg-category-hygiene/20",
+  school: "bg-category-school/15 text-category-school dark:bg-category-school/20",
+  health: "bg-category-health/15 text-category-health dark:bg-category-health/20",
+  household: "bg-category-household/15 text-category-household dark:bg-category-household/20",
+  toys: "bg-category-toys/15 text-category-toys dark:bg-category-toys/20",
   other: "bg-category-other/15 text-category-other dark:bg-category-other/20",
 };
 
-export function CategoryBadge({ category }: { category: Category }) {
+export function CategoryBadge({ category }: { category: DonationCategory }) {
   return (
     <Badge className={categoryTones[category]}>
       {categoryTranslations[category].label}

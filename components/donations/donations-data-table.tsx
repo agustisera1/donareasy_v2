@@ -17,7 +17,7 @@ import { acceptDonation } from "@/actions/donations/accept";
 import { cancelDonation } from "@/actions/donations/cancel";
 import { deliverDonation } from "@/actions/donations/deliver";
 import { metricsKeys } from "@/hooks/metrics-keys";
-import { categoryTranslations } from "@/lib/constants";
+import { categoryLabels } from "@/lib/constants";
 import { canAccept, canDeliver, canEditOrCancel, canReject } from "@/lib/policies/donation";
 import type { ServiceResult } from "@/lib/shared/result";
 import type { DonationWithRelations as Donation, RoleName } from "@/lib/types";
@@ -38,10 +38,7 @@ const statusOptions = [
   { value: "delivered", label: "Entregada" },
 ];
 
-const categoryOptions = (["supplies", "clothing", "food", "other"] as const).map((value) => ({
-  value,
-  label: categoryTranslations[value].label,
-}));
+const categoryOptions = Object.entries(categoryLabels).map(([value, label]) => ({ value, label }));
 
 type DonationsActor = { role: RoleName; entityId: string };
 type Panel = "create" | "view" | "edit" | "cancel" | "accept" | "reject" | "deliver" | null;

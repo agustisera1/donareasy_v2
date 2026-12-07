@@ -8,7 +8,7 @@ export const emptyDonationForm: DonationFormValues = {
   openDonation: false,
   institutionId: "",
   deliveryMethod: "pickup",
-  category: "supplies",
+  category: "other",
   amount: "",
   name: "",
   description: "",

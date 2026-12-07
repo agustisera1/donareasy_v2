@@ -2,14 +2,15 @@ import "server-only";
 
 import { unexpected, type ServiceResult } from "@/lib/shared/result";
 import type { createClient } from "@/lib/supabase/server";
-import type {
-  DeliveryMethod,
-  DonationCategory,
-  DonationMetrics,
-  DonationStatus,
-  InstitutionKpis,
-  InstitutionMetrics,
-  MetricsScope,
+import {
+  emptyCategoryCounts,
+  type DeliveryMethod,
+  type DonationCategory,
+  type DonationMetrics,
+  type DonationStatus,
+  type InstitutionKpis,
+  type InstitutionMetrics,
+  type MetricsScope,
 } from "@/lib/types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -42,7 +43,7 @@ function summarize(rows: MetricsRow[], scope: MetricsScope): DonationMetrics {
     scope,
     total: 0,
     byStatus: { pending: 0, accepted: 0, delivered: 0, rejected: 0 },
-    byCategory: { supplies: 0, clothing: 0, food: 0, other: 0 },
+    byCategory: emptyCategoryCounts(),
     byDeliveryMethod: { pickup: 0, shipment: 0, agreement: 0, transfer: 0 },
     moneyDonations: 0,
     raised: scope === "full" ? 0 : null,
