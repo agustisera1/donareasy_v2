@@ -29,6 +29,9 @@ export function formatDate(dateString: string | null, style: "long" | "short" = 
   return format(parseISO(dateString), pattern, { locale: es });
 }
 
+/** Fecha local de hoy en formato `yyyy-MM-dd`, la misma forma que las columnas `date`. */
+export const todayISODate = () => format(new Date(), "yyyy-MM-dd");
+
 /**
  * Calcula el porcentaje de un valor respecto a un total
  * @param count - Valor a calcular el porcentaje

@@ -16,7 +16,7 @@ import { DataTableTabs, parseTab } from "@/components/common/data-table-tabs";
 import { GoalProgress } from "@/components/common/goal-progress";
 import { finishCampaign } from "@/actions/campaign/finish";
 import { categoryLabels } from "@/lib/constants";
-import { donateHref, endsWithin, ENDING_SOON_DAYS, trendingCampaign } from "@/lib/policies/campaign";
+import { donateHref, endsWithin, ENDING_SOON_DAYS, isActive, trendingCampaign } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution as Campaign, RoleName } from "@/lib/types";
 import { calculatePercentage, cn, formatDate } from "@/lib/utils";
 import { CampaignMetricsDrawer } from "./campaign-metrics-drawer";
@@ -127,18 +127,18 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
     },
     {
       id: "status",
-      accessorFn: (campaign) => (campaign.finished ? "finished" : "active"),
+      accessorFn: (campaign) => (isActive(campaign, today) ? "active" : "finished"),
       enableSorting: false,
       filterFn: "arrIncludesSome",
       header: "Estado",
-      cell: ({ row }) => <CampaignStatusBadge finished={row.original.finished} />,
+      cell: ({ row }) => <CampaignStatusBadge finished={!isActive(row.original, today)} />,
     },
     {
       id: "actions",
       header: "Acciones",
       cell: ({ row }) => {
         const campaign = row.original;
-        const canDonate = !campaign.finished && actor?.role === "donor";
+        const canDonate = isActive(campaign, today) && actor?.role === "donor";
         const canManage = isInstitution && campaign.institution_id === actor?.entityId;
         return (
           <div className="flex gap-1">
@@ -196,7 +196,7 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
       {isInstitution && <CreateCampaignDrawer open={panel === "create"} onOpenChange={close} />}
       {selected && (
         <>
-          <ViewCampaignDrawer campaign={selected} open={panel === "view"} onOpenChange={close} />
+          <ViewCampaignDrawer campaign={selected} today={today} open={panel === "view"} onOpenChange={close} />
           <CampaignMetricsDrawer campaign={selected} open={panel === "metrics"} onOpenChange={close} />
           <EditCampaignDrawer
             key={selected.id}

@@ -5,7 +5,8 @@ import { authorize, type Actor } from "@/lib/auth/authorize";
 import { createClient } from "@/lib/supabase/server";
 import type { ServiceResult } from "@/lib/shared/result";
 import type { CampaignWithInstitution } from "@/lib/types";
-import { loadCampaigns, today } from "./shared";
+import { todayISODate } from "@/lib/utils";
+import { loadCampaigns } from "./shared";
 
 type CampaignList = { campaigns: CampaignWithInstitution[]; actor: Actor; today: string };
 
@@ -18,5 +19,5 @@ export async function listCampaigns(): Promise<ServiceResult<CampaignList>> {
 
   const result = await loadCampaigns(await createClient());
   if (!result.ok) return result;
-  return { ok: true, data: { campaigns: result.data, actor: auth.data, today: today() } };
+  return { ok: true, data: { campaigns: result.data, actor: auth.data, today: todayISODate() } };
 }

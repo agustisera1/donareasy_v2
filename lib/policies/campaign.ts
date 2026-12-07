@@ -38,5 +38,9 @@ export function missingByCategory(campaigns: CampaignWithInstitution[], today: s
   return missing;
 }
 
-export const donateHref = (campaign: Pick<CampaignWithInstitution, "id" | "institution_id">) =>
-  `/dashboard/donations?${new URLSearchParams({ campaign_id: campaign.id, institution_id: campaign.institution_id })}`;
+export const donateHref = (campaign: Pick<CampaignWithInstitution, "id" | "institution_id" | "category">) =>
+  `/dashboard/donations?${new URLSearchParams({
+    campaign_id: campaign.id,
+    institution_id: campaign.institution_id,
+    category: campaign.category,
+  })}`;

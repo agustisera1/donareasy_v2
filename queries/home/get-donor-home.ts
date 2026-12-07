@@ -7,7 +7,8 @@ import { monthlyStreak } from "@/lib/policies/streak";
 import { unexpected, type ServiceResult } from "@/lib/shared/result";
 import { createClient } from "@/lib/supabase/server";
 import type { DonorHome } from "@/lib/types";
-import { loadCampaigns, today } from "@/queries/campaigns/shared";
+import { todayISODate } from "@/lib/utils";
+import { loadCampaigns } from "@/queries/campaigns/shared";
 
 const HOME_ENDING_SOON_DAYS = 14;
 
@@ -30,7 +31,7 @@ export async function getDonorHome(): Promise<ServiceResult<DonorHome>> {
   if (!campaigns.ok) return campaigns;
   if (donations.error) return unexpected("[getDonorHome] donations", donations.error);
 
-  const date = today();
+  const date = todayISODate();
   const received = donations.data.filter((d) => d.status === "accepted" || d.status === "delivered");
   const endingSoon = campaigns.data
     .filter((campaign) => endsWithin(campaign, date, HOME_ENDING_SOON_DAYS))

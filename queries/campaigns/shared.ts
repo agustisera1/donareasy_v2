@@ -1,6 +1,5 @@
 import "server-only";
 
-import { format } from "date-fns";
 import { unexpected, type ServiceResult } from "@/lib/shared/result";
 import type { createClient } from "@/lib/supabase/server";
 import type { CampaignWithInstitution } from "@/lib/types";
@@ -34,6 +33,3 @@ export async function loadCampaigns(supabase: Supabase): Promise<ServiceResult<C
   }));
   return { ok: true, data };
 }
-
-// Fecha del server (yyyy-MM-dd) contra la que se comparan las de fin de campaña.
-export const today = () => format(new Date(), "yyyy-MM-dd");

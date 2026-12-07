@@ -22,6 +22,7 @@ import { canAccept, canDeliver, canEditOrCancel, canReject } from "@/lib/policie
 import type { ServiceResult } from "@/lib/shared/result";
 import type { DonationWithRelations as Donation, RoleName } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { categorySchema } from "@/lib/validations";
 import { CategoryBadge } from "./category-badge";
 import { CreateDonationDrawer } from "./create-donation-drawer";
 import { donationTypeTabs, parseDonationTypeTab, type InstitutionOption } from "./donation-form-model";
@@ -68,7 +69,11 @@ export function DonationsDataTable({ rows, actor, institutions }: DonationsDataT
   const campaignInstitutionId = searchParams.get("institution_id");
   const campaign =
     isDonor && campaignId && campaignInstitutionId
-      ? { campaignId, institutionId: campaignInstitutionId }
+      ? {
+          campaignId,
+          institutionId: campaignInstitutionId,
+          category: categorySchema.safeParse(searchParams.get("category")).data ?? null,
+        }
       : null;
 
   function open(next: Exclude<Panel, null>, donation?: Donation) {
