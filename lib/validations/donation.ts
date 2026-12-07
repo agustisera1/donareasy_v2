@@ -30,6 +30,8 @@ type ContentFields = Pick<
 function refineContent(data: ContentFields, ctx: z.RefinementCtx) {
   if (data.donationType === "money" && !(Number(data.amount) > 0))
     ctx.addIssue({ code: "custom", path: ["amount"], message: "El monto debe ser un número mayor a 0" });
+  else if (data.donationType === "money" && !Number.isInteger(Number(data.amount)))
+    ctx.addIssue({ code: "custom", path: ["amount"], message: "El monto no admite centavos" });
   if (data.donationType === "goods" && !data.description)
     ctx.addIssue({ code: "custom", path: ["description"], message: "La descripción es obligatoria" });
 }
@@ -53,7 +55,7 @@ const donationContentInput = z.object({
   category: categorySchema,
   name: z.string().trim().max(200).nullable(),
   description: z.string().trim().max(200).nullable(),
-  amount: z.number().positive("El monto debe ser mayor a 0").nullable(),
+  amount: z.number().int("El monto no admite centavos").positive("El monto debe ser mayor a 0").nullable(),
 });
 
 const attachmentInput = z.object({
