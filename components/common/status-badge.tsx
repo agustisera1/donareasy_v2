@@ -9,6 +9,14 @@ const statusTones: Record<DonationStatus, string> = {
   delivered: "bg-info/15 text-info dark:bg-info/20",
 };
 
+/** Color de la barra de `Progress` por estado, el mismo tono que el badge. */
+export const statusBarTones: Record<DonationStatus, string> = {
+  accepted: "**:data-[slot=progress-indicator]:bg-success",
+  rejected: "**:data-[slot=progress-indicator]:bg-destructive",
+  pending: "**:data-[slot=progress-indicator]:bg-warning",
+  delivered: "**:data-[slot=progress-indicator]:bg-info",
+};
+
 export function StatusBadge({ status }: { status: DonationStatus }) {
   return <Badge className={statusTones[status]}>{donationStatusTranslations[status]}</Badge>;
 }

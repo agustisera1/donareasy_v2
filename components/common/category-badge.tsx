@@ -4,8 +4,9 @@ import { Apple, BookOpen, HeartPulse, Package, Shirt, Sofa, SprayCan, ToyBrick }
 import { Badge } from "@/components/ui/badge";
 import { categoryTranslations } from "@/lib/constants";
 import type { DonationCategory } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-const categoryTones: Record<DonationCategory, string> = {
+export const categoryTones: Record<DonationCategory, string> = {
   food: "bg-category-food/15 text-category-food dark:bg-category-food/20",
   clothing: "bg-category-clothing/15 text-category-clothing dark:bg-category-clothing/20",
   hygiene: "bg-category-hygiene/15 text-category-hygiene dark:bg-category-hygiene/20",
@@ -27,10 +28,21 @@ const categoryIcons: Record<DonationCategory, LucideIcon> = {
   other: Package,
 };
 
-export function CategoryBadge({ category }: { category: DonationCategory }) {
+interface CategoryBadgeProps {
+  category: DonationCategory;
+  /** `lg` para destacar la categoría (ranking de categorías frecuentes). */
+  size?: "default" | "lg";
+}
+
+export function CategoryBadge({ category, size = "default" }: CategoryBadgeProps) {
   const Icon = categoryIcons[category];
   return (
-    <Badge className={categoryTones[category]}>
+    <Badge
+      className={cn(
+        categoryTones[category],
+        size === "lg" && "h-7 px-3 text-sm has-data-[icon=inline-start]:pl-2.5 [&>svg]:size-4!",
+      )}
+    >
       <Icon data-icon="inline-start" aria-hidden />
       {categoryTranslations[category].label}
     </Badge>

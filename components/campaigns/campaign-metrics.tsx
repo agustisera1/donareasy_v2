@@ -1,4 +1,4 @@
-import { ChartLine } from "lucide-react";
+import { Banknote, ChartLine, Package } from "lucide-react";
 
 import {
   BreakdownList,
@@ -7,6 +7,7 @@ import {
 import { EmptyState } from "@/components/common/empty-state";
 import { GoalProgress } from "@/components/common/goal-progress";
 import { StatCard } from "@/components/common/stat-card";
+import { statusBarTones } from "@/components/common/status-badge";
 import {
   Card,
   CardAction,
@@ -42,7 +43,7 @@ export function CampaignMetrics({
         </CardAction>
       </CardHeader>
       <CardContent>
-        <GoalProgress current={received} goal={goal} unit="donaciones" />
+        <GoalProgress current={received} goal={goal} unit="donaciones" size="lg" />
       </CardContent>
     </Card>
   );
@@ -61,23 +62,30 @@ export function CampaignMetrics({
     <div className="space-y-3">
       {goalCard}
       <div className="grid gap-3 sm:grid-cols-2">
-        <StatCard label="Donaciones recibidas" value={metrics.total} />
+        <StatCard
+          label="Donaciones recibidas"
+          value={metrics.total}
+          icon={<Package className="text-tertiary" />}
+          hint="Contempla todos los estados"
+        />
         {metrics.raised === null ? (
           <StatCard
             label="Donaciones de dinero"
             value={metrics.moneyDonations}
+            icon={<Banknote className="text-success" />}
           />
         ) : (
           <StatCard
-            label="Fondos recaudados"
+            label="Recaudado"
+            icon={<Banknote className="text-success" />}
             value={formatCurrency(metrics.raised)}
-            hint={`${metrics.moneyDonations} donación(es) de dinero`}
+            hint={`${metrics.moneyDonations} donación(es) de dinero; suma aceptadas y entregadas`}
           />
         )}
       </div>
       <BreakdownList
         title="Por estado"
-        items={toBreakdownItems(metrics.byStatus, donationStatusTranslations)}
+        items={toBreakdownItems(metrics.byStatus, donationStatusTranslations, statusBarTones)}
         total={metrics.total}
       />
     </div>

@@ -1,7 +1,6 @@
 "use client";
 import {
   Building,
-  ChartLine,
   ChevronUp,
   HandCoins,
   House,
@@ -37,6 +36,12 @@ import { Logo } from "@/components/logo";
 const items = [
   {
     title: "Inicio",
+    url: `/dashboard/metrics`,
+    icon: House,
+    role: "institution",
+  },
+  {
+    title: "Inicio",
     url: `/dashboard`,
     icon: House,
     role: "donor",
@@ -55,12 +60,6 @@ const items = [
     title: "Instituciones",
     url: `/dashboard/institutions`,
     icon: Building,
-  },
-  {
-    title: "Métricas",
-    url: `/dashboard/metrics`,
-    icon: ChartLine,
-    role: "institution",
   },
 ];
 
@@ -109,7 +108,7 @@ export function AppSidebar({
             <SidebarGroupLabel>Navegación</SidebarGroupLabel>
             <SidebarMenu>
               {items.filter((item) => !item.role || item.role === user?.role).map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton
                     asChild
                     isActive={isActive(item.url)}

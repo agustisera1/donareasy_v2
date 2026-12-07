@@ -39,9 +39,6 @@ export function formatHours(hours: number): string {
   return `${(hours / 24).toLocaleString("es-AR", { maximumFractionDigits: 1 })} días`;
 }
 
-/** Mes `yyyy-MM` como "dic 2026". */
-export const formatMonth = (month: string) => format(parseISO(`${month}-01`), "MMM yyyy", { locale: es });
-
 /**
  * Calcula el porcentaje de un valor respecto a un total
  * @param count - Valor a calcular el porcentaje

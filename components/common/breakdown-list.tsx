@@ -4,7 +4,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from "@/components/ui/progress";
 import { calculatePercentage, cn } from "@/lib/utils";
 
-export type BreakdownItem = { key: string; label: string; count: number };
+/** `tone`: clases que colorean la barra (p. ej. `statusBarTones` de `status-badge.tsx`). */
+export type BreakdownItem = { key: string; label: string; count: number; tone?: string };
 
 interface BreakdownListProps {
   title: string;
@@ -46,7 +47,11 @@ export function BreakdownList({ title, description, info, footer, items, total, 
                     {item.count} · <span className="font-semibold text-tertiary">{percentage}%</span>
                   </span>
                 </div>
-                <Progress value={percentage} aria-label={`${item.label}: ${percentage}%`} />
+                <Progress
+                  value={percentage}
+                  aria-label={`${item.label}: ${percentage}%`}
+                  className={cn("h-2", item.tone)}
+                />
               </li>
             );
           })}
@@ -60,6 +65,12 @@ export function BreakdownList({ title, description, info, footer, items, total, 
 export function toBreakdownItems<K extends string>(
   counts: Record<K, number>,
   labels: Record<K, string>,
+  tones?: Record<K, string>,
 ): BreakdownItem[] {
-  return (Object.keys(labels) as K[]).map((key) => ({ key, label: labels[key], count: counts[key] }));
+  return (Object.keys(labels) as K[]).map((key) => ({
+    key,
+    label: labels[key],
+    count: counts[key],
+    tone: tones?.[key],
+  }));
 }
