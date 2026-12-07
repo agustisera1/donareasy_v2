@@ -2,7 +2,7 @@
  * Tipos reutilizables relacionados con donaciones
  */
 
-export type DeliveryMethod = "pickup" | "shipment" | "agreement" | "transfer";
+export type DeliveryMethod = "pickup" | "shipment" | "transfer";
 
 export const DONATION_CATEGORIES = [
   "food",

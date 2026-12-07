@@ -219,7 +219,7 @@ function buildDonation(imageUrls, donorId, institutionId, ageDays, initialStatus
     attachment_url: isMoney || !file ? "" : imageUrls[file],
     attachment_name: isMoney || !file ? null : file,
     category: isMoney ? "other" : category,
-    delivery_method: isMoney ? "transfer" : pick(["pickup", "shipment", "agreement"]),
+    delivery_method: isMoney ? "transfer" : pick(["pickup", "shipment"]),
     name: isMoney ? null : name,
     description: isMoney ? null : description,
     amount: isMoney ? pick([3000, 5000, 10000, 15000, 25000, 50000]) : null,

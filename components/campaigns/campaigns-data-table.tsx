@@ -121,11 +121,11 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
         row.original.termination_date ? (
           endsWithin(row.original, today, ENDING_SOON_DAYS) ? (
             <span className="flex items-center gap-1.5 font-medium text-warning">
-              {formatDate(row.original.termination_date)}
+              {formatDate(row.original.termination_date, "short")}
               <IconHint label={`Vence en los próximos ${ENDING_SOON_DAYS} días`} icon={<CalendarClock />} />
             </span>
           ) : (
-            formatDate(row.original.termination_date)
+            formatDate(row.original.termination_date, "short")
           )
         ) : (
           "Sin especificar"
