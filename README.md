@@ -38,3 +38,18 @@ Contraseña de todas las cuentas: `demo1234`.
 | Institución | `comedor@demo.donareasy.com` | Comedor Los Peques (La Plata) |
 | Donante | `lucia@demo.donareasy.com` | Lucía Gómez (Córdoba) |
 | Donante | `martin@demo.donareasy.com` | Martín Pérez (La Plata) |
+
+## Entorno local con Docker
+
+Requiere Docker Desktop. Supabase (Postgres, Auth, Storage, Studio) corre en los contenedores que
+levanta su CLI; la app corre en un contenedor aparte.
+
+```bash
+npx supabase start                                        # aplica supabase/migrations/ (si ya existía: npx supabase migration up)
+cp .env.docker.example .env.docker                        # completar claves con `npx supabase status`
+node --env-file=.env.docker scripts/db-seed.mjs --yes     # datos de demo
+docker compose --env-file .env.docker up --build          # app en http://localhost:3000
+```
+
+Studio queda en http://localhost:54323. Para apagar: `docker compose down` y `npx supabase stop`.
+El mail de invitado necesita `RESEND_API_KEY`; sin ella el resto funciona.
