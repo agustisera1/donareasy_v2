@@ -1,0 +1,21 @@
+# App Next en Docker contra el Supabase local que levanta `npx supabase start`.
+# `app` comparte la red de `supabase-proxy`: 127.0.0.1:54321 llega al Supabase del host igual que en el navegador.
+services:
+  supabase-proxy:
+    image: alpine/socat
+    command: tcp-listen:54321,fork,reuseaddr tcp-connect:host.docker.internal:54321
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3000:3000"
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+    env_file: .env.docker
+    network_mode: "service:supabase-proxy"
+    depends_on:
+      - supabase-proxy
