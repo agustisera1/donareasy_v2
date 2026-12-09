@@ -2,6 +2,7 @@
 import {
   Building,
   ChevronUp,
+  CircleQuestionMark,
   HandCoins,
   House,
   ListChecks,
@@ -140,6 +141,22 @@ export function AppSidebar({
         />
 
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              className="text-sidebar-foreground/70"
+            >
+              <a
+                href="/manual-de-usuario.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Abrir el manual de usuario"
+              >
+                <CircleQuestionMark />
+                <span>Ayuda</span>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
