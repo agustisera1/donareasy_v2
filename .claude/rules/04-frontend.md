@@ -61,7 +61,7 @@ semánticos en un solo lugar (`common/status-badge.tsx`, `common/category-badge.
 | `PasswordInput` | Input de contraseña con botón de mostrar / ocultar (`InputGroup`). Uso: `components/login-form.tsx` | Client |
 | `ConfirmDialog` | Confirmación de acción con efecto real (open + pending + retry; controlado o con `trigger`). Uso: `components/campaigns/campaigns-data-table.tsx` | Client |
 | `HistoryLink` | Link a otro estado de la misma vista (página, orden) con la History API, sin request al server. Uso: `components/common/data-table-pagination.tsx` | Client |
-| `MoneyInput` | Monto en ARS con máscara (Dice UI Mask Input); el valor es el número sin máscara. Uso: `components/donations/donation-form-fields.tsx` | Client |
+| `MoneyInput` | Monto en pesos enteros (ARS) con máscara propia sobre Dice UI Mask Input: el punto es separador de miles y la coma decimal (con coma, la validación rechaza los centavos); el valor es el número sin máscara. Uso: `components/donations/donation-form-fields.tsx` | Client |
 | `ArPhoneInput` | Teléfono de Argentina (ReUI Phone Input / libphonenumber), valor en E.164. Uso: `components/guest/guest-access-form.tsx` | Client |
 | `StatCard` | KPI: etiqueta, valor, aclaración e ícono opcionales. Uso: `components/institutions/institution-metrics.tsx` | ✓ |
 | `BreakdownList` | Reparto de un total en barras (`Progress`) con conteo y %, en 1 o 2 columnas; `toBreakdownItems(counts, labels)` arma los items. Uso: `components/campaigns/campaign-metrics.tsx` | ✓ |
