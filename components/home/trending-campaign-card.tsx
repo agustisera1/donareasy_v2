@@ -108,10 +108,21 @@ function TrendingCampaignSlide({ campaign, variant, href }: TrendingCampaignSlid
   return (
     <>
       <CardHeader>
-        <CardTitle className="text-lg">{variant === "landing" ? institution : campaign.type}</CardTitle>
-        <CardDescription>
-          {variant === "landing" ? campaign.type : institution} · {asks}
-        </CardDescription>
+        {variant === "landing" ? (
+          <>
+            <CardTitle className="text-3xl font-bold tracking-tight">{institution}</CardTitle>
+            <CardDescription className="text-lg">
+              <span className="font-medium text-foreground">{campaign.type}</span> · {asks}
+            </CardDescription>
+          </>
+        ) : (
+          <>
+            <CardTitle className="text-lg">{campaign.type}</CardTitle>
+            <CardDescription>
+              {institution} · {asks}
+            </CardDescription>
+          </>
+        )}
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="line-clamp-2 text-sm">{campaign.description}</p>

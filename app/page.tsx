@@ -41,15 +41,22 @@ async function Landing() {
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-10">
-        <section className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Colaborá con quienes lo necesitan
-          </h1>
-          <p className="max-w-2xl text-muted-foreground">
-            Elegí una institución o una campaña y doná sin registrarte: te enviamos un enlace a tu
-            correo para completar la donación.
-          </p>
-        </section>
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <section className="space-y-3 lg:order-2">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+              Colaborá con quienes lo necesitan
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              Elegí una institución o una campaña y doná sin registrarte: te enviamos un enlace a tu
+              correo para completar la donación.
+            </p>
+          </section>
+          {landing.ok && landing.data.campaigns.length > 0 && (
+            <section className="lg:order-1">
+              <TrendingCampaignCard campaigns={landing.data.campaigns} variant="landing" />
+            </section>
+          )}
+        </div>
 
         {!landing.ok ? (
           <p className="text-sm text-muted-foreground">
@@ -57,11 +64,6 @@ async function Landing() {
           </p>
         ) : (
           <>
-            {landing.data.campaigns.length > 0 && (
-              <section className="max-w-2xl">
-                <TrendingCampaignCard campaigns={landing.data.campaigns} variant="landing" />
-              </section>
-            )}
             <section className="space-y-4">
               <h2 className="text-xl font-semibold">Instituciones</h2>
               <LandingInstitutions institutions={landing.data.institutions} />
