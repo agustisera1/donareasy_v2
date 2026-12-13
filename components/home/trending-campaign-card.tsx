@@ -127,18 +127,21 @@ function TrendingCampaignSlide({ campaign, variant, href }: TrendingCampaignSlid
       <CardContent className="space-y-3">
         <p className="line-clamp-2 text-sm">{campaign.description}</p>
         <GoalProgress current={campaign.progress.received} goal={campaign.goal} unit="donaciones" />
-        <p className="text-xs text-muted-foreground">
-          {campaign.progress.recent} donación(es) en los últimos 14 días
-        </p>
+        {variant === "donor" && <RecentDonations count={campaign.progress.recent} />}
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className={variant === "landing" ? "mt-auto justify-between gap-3" : "mt-auto"}>
+        {variant === "landing" && <RecentDonations count={campaign.progress.recent} />}
         <Button asChild size="lg" className="bg-tertiary text-tertiary-foreground hover:bg-tertiary/90">
           <Link href={href}>
             <HandCoins />
-            Donar
+            {variant === "landing" ? "Donar a esta campaña" : "Donar"}
           </Link>
         </Button>
       </CardFooter>
     </>
   );
+}
+
+function RecentDonations({ count }: { count: number }) {
+  return <p className="text-xs text-muted-foreground">{count} donación(es) en los últimos 14 días</p>;
 }

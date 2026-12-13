@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 import { BrandLink } from "@/components/brand-link";
+import { LandingDonationKinds } from "@/components/home/landing-donation-kinds";
 import { LandingInstitutions } from "@/components/home/landing-institutions";
 import { TrendingCampaignCard } from "@/components/home/trending-campaign-card";
 import { Button } from "@/components/ui/button";
@@ -41,15 +42,17 @@ async function Landing() {
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-10">
-        <div className="grid items-center gap-8 lg:grid-cols-2">
-          <section className="space-y-3 lg:order-2">
-            <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
-              Colaborá con quienes lo necesitan
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Elegí una institución o una campaña y doná sin registrarte: te enviamos un enlace a tu
-              correo para completar la donación.
-            </p>
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <section className="space-y-6 lg:order-2">
+            <div className="space-y-3">
+              <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
+                Colaborá con quienes lo necesitan
+              </h1>
+              <p className="text-lg text-muted-foreground">
+                Doná sin registrarte: te enviamos un enlace a tu correo para completar la donación.
+              </p>
+            </div>
+            <LandingDonationKinds />
           </section>
           {landing.ok && landing.data.campaigns.length > 0 && (
             <section className="lg:order-1">
@@ -65,7 +68,12 @@ async function Landing() {
         ) : (
           <>
             <section className="space-y-4">
-              <h2 className="text-xl font-semibold">Instituciones</h2>
+              <div className="space-y-1">
+                <h2 className="text-2xl font-semibold tracking-tight">Instituciones</h2>
+                <p className="text-muted-foreground">
+                  Doná directo a una institución y ella decide a qué destinarlo.
+                </p>
+              </div>
               <LandingInstitutions institutions={landing.data.institutions} />
             </section>
           </>

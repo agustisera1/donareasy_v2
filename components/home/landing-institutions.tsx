@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Building2, HandCoins, MapPin } from "lucide-react";
+import { Building2, MapPin } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,25 +31,27 @@ export function LandingInstitutions({ institutions }: { institutions: LandingIns
         <li key={institution.id} className="flex">
           <Card className="flex-1">
             <CardHeader>
-              <CardTitle>{institution.name}</CardTitle>
+              <CardTitle className="text-lg">{institution.name}</CardTitle>
               <CardDescription className="flex items-center gap-1.5">
                 <MapPin className="size-4" />
                 {institution.city}, {institution.province}
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 space-y-3">
-              {institution.lore && <p className="line-clamp-3 text-sm">{institution.lore}</p>}
-              {institution.activeCampaigns > 0 && (
-                <Badge variant="secondary">
-                  {institution.activeCampaigns} campaña(s) activa(s)
-                </Badge>
+            <CardContent className="flex-1">
+              {institution.lore && (
+                <p className="line-clamp-3 text-sm text-muted-foreground">{institution.lore}</p>
               )}
             </CardContent>
-            <CardFooter>
-              <Button asChild className="w-full">
+            <CardFooter className="justify-between gap-3">
+              <span className="text-xs text-muted-foreground">
+                {institution.activeCampaigns > 0
+                  ? `${institution.activeCampaigns} campaña(s) activa(s)`
+                  : "Sin campañas activas"}
+              </span>
+              <Button asChild variant="outline" className="border-primary/60">
                 <Link href={`/donate?${new URLSearchParams({ institution: institution.id })}`}>
-                  <HandCoins />
-                  Donar
+                  <Building2 />
+                  Donar a la institución
                 </Link>
               </Button>
             </CardFooter>
