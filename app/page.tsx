@@ -71,7 +71,7 @@ async function Landing() {
                     href="/donate"
                     className="font-medium text-primary underline-offset-4 hover:underline"
                   >
-                    Donar sin elegir institución
+                    Donar sin preferencia
                   </Link>
                 </p>
               </div>
