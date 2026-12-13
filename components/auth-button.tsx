@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Button } from "./ui/button";
 import { createClient } from "@/lib/supabase/server";
 
 export async function AuthButton() {
+  // getClaims() usa Date.now() internamente: se excluye del prerender.
+  await connection();
   const supabase = await createClient();
 
   // You can also use getUser() which will be slower.
