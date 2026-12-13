@@ -63,6 +63,7 @@ export default async function GuestDonationPage({ params, searchParams }: PagePr
                 campaignId: chosen.campaign.id,
                 institutionId: chosen.institutionId,
                 category: chosen.campaign.category,
+                name: chosen.campaign.type,
               }
             : null
         }

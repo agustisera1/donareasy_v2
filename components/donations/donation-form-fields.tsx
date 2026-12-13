@@ -26,6 +26,8 @@ interface DonationFormFieldsProps {
   institutions?: InstitutionOption[];
   /** Donar desde una campaña fija la institución. */
   lockInstitution?: boolean;
+  /** Campaña elegida en el landing: se muestra junto a la institución fija. */
+  campaignName?: string;
   /** El invitado no tiene perfil: con retiro en domicilio carga la dirección acá. */
   askPickupAddress?: boolean;
   currentImageUrl?: string | null;
@@ -37,6 +39,7 @@ export function DonationFormFields({
   institutions = [],
   lockInstitution = false,
   askPickupAddress = false,
+  campaignName,
   currentImageUrl = null,
 }: DonationFormFieldsProps) {
   const { control, register, setValue, formState: { errors } } = form;
@@ -95,6 +98,13 @@ export function DonationFormFields({
               />
               <FieldError errors={[errors.institutionId]} />
             </Field>
+
+            {campaignName && (
+              <Field>
+                <FieldLabel htmlFor="campaign">Campaña</FieldLabel>
+                <Input id="campaign" value={campaignName} readOnly disabled />
+              </Field>
+            )}
 
             <Field>
               <FieldLabel htmlFor="donationType">Tipo de donación</FieldLabel>

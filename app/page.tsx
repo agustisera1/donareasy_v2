@@ -59,7 +59,7 @@ async function Landing() {
           <>
             {landing.data.campaigns.length > 0 && (
               <section className="max-w-2xl">
-                <TrendingCampaignCard campaigns={landing.data.campaigns} variant="public" />
+                <TrendingCampaignCard campaigns={landing.data.campaigns} variant="landing" />
               </section>
             )}
             <section className="space-y-4">

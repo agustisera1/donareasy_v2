@@ -24,7 +24,7 @@ interface GuestDonationFormProps {
   institutions: InstitutionOption[];
   /** Llega desde el landing con la institución (y quizás la campaña) ya elegida. */
   institutionId?: string;
-  campaign?: DonationCampaign | null;
+  campaign?: (DonationCampaign & { name: string }) | null;
 }
 
 export function GuestDonationForm({
@@ -73,6 +73,7 @@ export function GuestDonationForm({
           mode="create"
           institutions={institutions}
           lockInstitution={!!campaign}
+          campaignName={campaign?.name}
           askPickupAddress
         />
       </fieldset>

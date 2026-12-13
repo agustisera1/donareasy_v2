@@ -30,8 +30,8 @@ import type { CampaignWithInstitution } from "@/lib/types";
 
 interface TrendingCampaignCardProps {
   campaigns: CampaignWithInstitution[];
-  /** `public`: landing sin sesión; dona como invitado y lista todas las activas. */
-  variant?: "donor" | "public";
+  /** `landing`: sin sesión; la institución encabeza la tarjeta y se dona como invitado. */
+  variant?: "donor" | "landing";
 }
 
 export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingCampaignCardProps) {
@@ -68,7 +68,7 @@ export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingC
         <CardHeader>
           <CardDescription className="flex items-center gap-1.5 font-medium text-tertiary">
             <TrendingUp className="size-4" />
-            {variant === "public" ? "Campañas activas" : "En tendencia"}
+            {variant === "landing" ? "Campañas activas" : "En tendencia"}
           </CardDescription>
           {campaigns.length > 1 && (
             <CardAction className="flex items-center gap-2">
@@ -85,7 +85,8 @@ export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingC
             <CarouselItem key={campaign.id} className="flex flex-col gap-3">
               <TrendingCampaignSlide
                 campaign={campaign}
-                href={variant === "public" ? guestDonateHref(campaign) : donateHref(campaign)}
+                variant={variant}
+                href={variant === "landing" ? guestDonateHref(campaign) : donateHref(campaign)}
               />
             </CarouselItem>
           ))}
@@ -95,13 +96,21 @@ export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingC
   );
 }
 
-function TrendingCampaignSlide({ campaign, href }: { campaign: CampaignWithInstitution; href: string }) {
+interface TrendingCampaignSlideProps {
+  campaign: CampaignWithInstitution;
+  variant: NonNullable<TrendingCampaignCardProps["variant"]>;
+  href: string;
+}
+
+function TrendingCampaignSlide({ campaign, variant, href }: TrendingCampaignSlideProps) {
+  const institution = campaign.institution?.name ?? "Institución";
+  const asks = `Pide ${categoryLabels[campaign.category].toLowerCase()}`;
   return (
     <>
       <CardHeader>
-        <CardTitle className="text-lg">{campaign.type}</CardTitle>
+        <CardTitle className="text-lg">{variant === "landing" ? institution : campaign.type}</CardTitle>
         <CardDescription>
-          {campaign.institution?.name ?? "Institución"} · Pide {categoryLabels[campaign.category].toLowerCase()}
+          {variant === "landing" ? campaign.type : institution} · {asks}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
