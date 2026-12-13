@@ -1,5 +1,10 @@
 import type { Donation } from "@/lib/types";
-import type { CreateDonationInput, DonationFormValues } from "@/lib/validations";
+import {
+  needsPickupAddress,
+  type CreateDonationInput,
+  type CreateGuestDonationInput,
+  type DonationFormValues,
+} from "@/lib/validations";
 
 export type InstitutionOption = { id: string; name: string };
 
@@ -13,6 +18,9 @@ export const emptyDonationForm: DonationFormValues = {
   name: "",
   description: "",
   attachment: null,
+  address: "",
+  province: "",
+  city: "",
 };
 
 export function formValuesFromDonation(donation: Donation): DonationFormValues {
@@ -26,6 +34,9 @@ export function formValuesFromDonation(donation: Donation): DonationFormValues {
     name: donation.name ?? "",
     description: donation.description ?? "",
     attachment: null,
+    address: "",
+    province: "",
+    city: "",
   };
 }
 
@@ -43,6 +54,11 @@ export function toContentInput(values: DonationFormValues) {
 
 export const toInstitutionId = (values: DonationFormValues) =>
   values.openDonation ? null : values.institutionId || null;
+
+export const toPickupAddress = (values: DonationFormValues): CreateGuestDonationInput["pickupAddress"] =>
+  needsPickupAddress(values)
+    ? { address: values.address, province: values.province, city: values.city }
+    : null;
 
 export const donationTypeTabs = [
   { value: "all", label: "Todas" },

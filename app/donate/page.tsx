@@ -2,10 +2,14 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { GuestAccessForm } from "@/components/guest/guest-access-form";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getGuestContact } from "@/queries/guest/get-guest-contact";
+import { getDonationTarget } from "@/queries/public/get-donation-target";
 
 export const metadata: Metadata = { title: "Donar sin registrarse | Donareasy" };
 
-type PageProps = { searchParams: Promise<{ expired?: string }> };
+type SearchParams = { expired?: string; institution?: string; campaign?: string; from?: string };
+type PageProps = { searchParams: Promise<SearchParams> };
 
 export default function DonatePage({ searchParams }: PageProps) {
   return (
@@ -17,20 +21,47 @@ export default function DonatePage({ searchParams }: PageProps) {
           enlace vence en 30 minutos.
         </p>
       </div>
-      <Suspense>
-        <ExpiredNotice searchParams={searchParams} />
+      <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+        <DonateContent searchParams={searchParams} />
       </Suspense>
-      <GuestAccessForm />
     </div>
   );
 }
 
-async function ExpiredNotice({ searchParams }: PageProps) {
-  const { expired } = await searchParams;
-  if (expired !== "1") return null;
+async function DonateContent({ searchParams }: PageProps) {
+  const { expired, institution, campaign, from } = await searchParams;
+  const [target, contact] = await Promise.all([
+    getDonationTarget({ institution, campaign }),
+    getGuestContact(from),
+  ]);
+  const chosen = target.ok ? target.data : null;
+
   return (
-    <p role="status" className="mb-6 rounded-lg border bg-muted/40 p-4 text-sm">
-      Tu enlace venció. Pedí uno nuevo con el formulario.
-    </p>
+    <>
+      {expired === "1" && (
+        <p role="status" className="mb-6 rounded-lg border bg-muted/40 p-4 text-sm">
+          Tu enlace venció. Pedí uno nuevo con el formulario.
+        </p>
+      )}
+      {chosen && (
+        <p role="status" className="mb-6 rounded-lg border bg-muted/40 p-4 text-sm">
+          Vas a donar a <strong>{chosen.institutionName}</strong>
+          {chosen.campaign && (
+            <>
+              {" "}
+              para la campaña <strong>{chosen.campaign.type}</strong>
+            </>
+          )}
+          .
+        </p>
+      )}
+      <GuestAccessForm
+        contact={contact.ok ? contact.data : null}
+        target={{
+          institutionId: chosen?.institutionId,
+          campaignId: chosen?.campaign?.id,
+        }}
+      />
+    </>
   );
 }

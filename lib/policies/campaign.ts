@@ -52,3 +52,7 @@ export const donateHref = (campaign: Pick<CampaignWithInstitution, "id" | "insti
     institution_id: campaign.institution_id,
     category: campaign.category,
   })}`;
+
+// Sin sesión se dona como invitado: la campaña viaja en el link que se pide por correo.
+export const guestDonateHref = (campaign: Pick<CampaignWithInstitution, "id" | "institution_id">) =>
+  `/donate?${new URLSearchParams({ campaign: campaign.id, institution: campaign.institution_id })}`;

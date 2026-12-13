@@ -6,15 +6,18 @@ import { Button } from "@/components/ui/button";
 import { GuestDonationForm } from "@/components/donations/guest-donation-form";
 import { getGuestToken } from "@/queries/guest/get-guest-token";
 import { listGuestInstitutions } from "@/queries/guest/list-guest-institutions";
+import { getDonationTarget } from "@/queries/public/get-donation-target";
 
 export const metadata: Metadata = { title: "Donar | Donareasy" };
 
 interface PageProps {
   params: Promise<{ token: string }>;
+  searchParams: Promise<{ institution?: string; campaign?: string }>;
 }
 
-export default async function GuestDonationPage({ params }: PageProps) {
+export default async function GuestDonationPage({ params, searchParams }: PageProps) {
   const { token } = await params;
+  const { institution, campaign } = await searchParams;
   const guest = await getGuestToken(token);
 
   if (guest.ok && guest.data.state === "expired") redirect("/donate?expired=1");
@@ -35,7 +38,11 @@ export default async function GuestDonationPage({ params }: PageProps) {
     );
   }
 
-  const institutions = await listGuestInstitutions(token);
+  const [institutions, target] = await Promise.all([
+    listGuestInstitutions(token),
+    getDonationTarget({ institution, campaign }),
+  ]);
+  const chosen = target.ok ? target.data : null;
 
   return (
     <div className="w-full max-w-lg">
@@ -46,7 +53,20 @@ export default async function GuestDonationPage({ params }: PageProps) {
           coordinar.
         </p>
       </div>
-      <GuestDonationForm token={token} institutions={institutions.ok ? institutions.data : []} />
+      <GuestDonationForm
+        token={token}
+        institutions={institutions.ok ? institutions.data : []}
+        institutionId={chosen?.institutionId}
+        campaign={
+          chosen?.campaign
+            ? {
+                campaignId: chosen.campaign.id,
+                institutionId: chosen.institutionId,
+                category: chosen.campaign.category,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

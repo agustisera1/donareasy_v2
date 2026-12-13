@@ -8,25 +8,39 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { createGuestDonation } from "@/actions/donations/create-guest";
 import { uploadAttachments } from "@/lib/uploads/upload-attachments";
-import { donationFormSchema, type DonationFormValues } from "@/lib/validations";
+import { guestDonationFormSchema, type DonationFormValues } from "@/lib/validations";
+import type { DonationCampaign } from "./create-donation-drawer";
 import { DonationFormFields } from "./donation-form-fields";
 import {
   emptyDonationForm,
   toContentInput,
   toInstitutionId,
+  toPickupAddress,
   type InstitutionOption,
 } from "./donation-form-model";
 
 interface GuestDonationFormProps {
   token: string;
   institutions: InstitutionOption[];
+  /** Llega desde el landing con la institución (y quizás la campaña) ya elegida. */
+  institutionId?: string;
+  campaign?: DonationCampaign | null;
 }
 
-export function GuestDonationForm({ token, institutions }: GuestDonationFormProps) {
+export function GuestDonationForm({
+  token,
+  institutions,
+  institutionId,
+  campaign = null,
+}: GuestDonationFormProps) {
   const router = useRouter();
   const form = useForm<DonationFormValues>({
-    resolver: zodResolver(donationFormSchema),
-    defaultValues: emptyDonationForm,
+    resolver: zodResolver(guestDonationFormSchema),
+    defaultValues: {
+      ...emptyDonationForm,
+      institutionId: campaign?.institutionId ?? institutionId ?? "",
+      category: campaign?.category ?? emptyDonationForm.category,
+    },
   });
   const { handleSubmit, formState: { isSubmitting } } = form;
 
@@ -38,17 +52,29 @@ export function GuestDonationForm({ token, institutions }: GuestDonationFormProp
       ...toContentInput(values),
       token,
       institutionId: toInstitutionId(values),
+      campaignId: campaign?.campaignId,
       attachment: upload.data[0],
+      pickupAddress: toPickupAddress(values),
     });
     if (!result.ok) return void toast.error(result.error);
 
-    router.replace(result.data.status === "expired" ? "/donate?expired=1" : "/donate/success");
+    router.replace(
+      result.data.status === "expired"
+        ? "/donate?expired=1"
+        : `/donate/success?${new URLSearchParams({ from: token })}`,
+    );
   }
 
   return (
     <form onSubmit={handleSubmit(submit)} className="grid gap-6">
       <fieldset disabled={isSubmitting}>
-        <DonationFormFields form={form} mode="create" institutions={institutions} />
+        <DonationFormFields
+          form={form}
+          mode="create"
+          institutions={institutions}
+          lockInstitution={!!campaign}
+          askPickupAddress
+        />
       </fieldset>
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Enviando donación…" : "Enviar donación"}

@@ -25,10 +25,16 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { categoryLabels } from "@/lib/constants";
-import { donateHref } from "@/lib/policies/campaign";
+import { donateHref, guestDonateHref } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution } from "@/lib/types";
 
-export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithInstitution[] }) {
+interface TrendingCampaignCardProps {
+  campaigns: CampaignWithInstitution[];
+  /** `public`: landing sin sesión; dona como invitado y lista todas las activas. */
+  variant?: "donor" | "public";
+}
+
+export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingCampaignCardProps) {
   const [api, setApi] = useState<CarouselApi>();
   const index = useSyncExternalStore(
     (onChange) => {
@@ -62,7 +68,7 @@ export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithIns
         <CardHeader>
           <CardDescription className="flex items-center gap-1.5 font-medium text-tertiary">
             <TrendingUp className="size-4" />
-            En tendencia
+            {variant === "public" ? "Campañas activas" : "En tendencia"}
           </CardDescription>
           {campaigns.length > 1 && (
             <CardAction className="flex items-center gap-2">
@@ -77,7 +83,10 @@ export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithIns
         <CarouselContent className="h-full">
           {campaigns.map((campaign) => (
             <CarouselItem key={campaign.id} className="flex flex-col gap-3">
-              <TrendingCampaignSlide campaign={campaign} />
+              <TrendingCampaignSlide
+                campaign={campaign}
+                href={variant === "public" ? guestDonateHref(campaign) : donateHref(campaign)}
+              />
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -86,7 +95,7 @@ export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithIns
   );
 }
 
-function TrendingCampaignSlide({ campaign }: { campaign: CampaignWithInstitution }) {
+function TrendingCampaignSlide({ campaign, href }: { campaign: CampaignWithInstitution; href: string }) {
   return (
     <>
       <CardHeader>
@@ -104,7 +113,7 @@ function TrendingCampaignSlide({ campaign }: { campaign: CampaignWithInstitution
       </CardContent>
       <CardFooter className="mt-auto">
         <Button asChild size="lg" className="bg-tertiary text-tertiary-foreground hover:bg-tertiary/90">
-          <Link href={donateHref(campaign)}>
+          <Link href={href}>
             <HandCoins />
             Donar
           </Link>

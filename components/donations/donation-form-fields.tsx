@@ -7,6 +7,7 @@ import { DetailCard } from "@/components/common/detail-card";
 import { ImageInput } from "@/components/common/image-input";
 import { InfoTooltip, InfoTooltipList } from "@/components/common/info-tooltip";
 import { MoneyInput } from "@/components/common/money-input";
+import { SearchableSelect } from "@/components/common/searchable-select";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,7 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { categoryTranslations, deliveryMethodTranslations } from "@/lib/constants";
 import { DONATION_CATEGORIES, type DeliveryMethod } from "@/lib/types";
-import { ATTACHMENT_MIME_TYPES, type DonationFormValues } from "@/lib/validations";
+import { ATTACHMENT_ACCEPT, needsPickupAddress, type DonationFormValues } from "@/lib/validations";
 import type { InstitutionOption } from "./donation-form-model";
 
 const GOODS_DELIVERY_METHODS: DeliveryMethod[] = ["pickup", "shipment"];
@@ -25,6 +26,8 @@ interface DonationFormFieldsProps {
   institutions?: InstitutionOption[];
   /** Donar desde una campaña fija la institución. */
   lockInstitution?: boolean;
+  /** El invitado no tiene perfil: con retiro en domicilio carga la dirección acá. */
+  askPickupAddress?: boolean;
   currentImageUrl?: string | null;
 }
 
@@ -33,14 +36,16 @@ export function DonationFormFields({
   mode,
   institutions = [],
   lockInstitution = false,
+  askPickupAddress = false,
   currentImageUrl = null,
 }: DonationFormFieldsProps) {
   const { control, register, setValue, formState: { errors } } = form;
-  const [donationType, openDonation] = useWatch({
+  const [donationType, openDonation, deliveryMethod] = useWatch({
     control,
-    name: ["donationType", "openDonation"],
+    name: ["donationType", "openDonation", "deliveryMethod"],
   });
   const isMoney = donationType === "money";
+  const showPickupAddress = askPickupAddress && needsPickupAddress({ donationType, deliveryMethod });
 
   return (
     <div className="space-y-3">
@@ -75,24 +80,17 @@ export function DonationFormFields({
                 control={control}
                 name="institutionId"
                 render={({ field }) => (
-                  <Select
+                  <SearchableSelect
+                    id="institutionId"
+                    options={institutions.map(({ id, name }) => ({ value: id, label: name }))}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onChange={field.onChange}
                     disabled={openDonation || lockInstitution}
-                  >
-                    <SelectTrigger id="institutionId" className="w-full" aria-invalid={!!errors.institutionId}>
-                      <SelectValue
-                        placeholder={openDonation ? "Sin preferencia de institución" : "Elegí una institución"}
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {institutions.map((institution) => (
-                        <SelectItem key={institution.id} value={institution.id}>
-                          {institution.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    invalid={!!errors.institutionId}
+                    placeholder={openDonation ? "Sin preferencia de institución" : "Elegí una institución"}
+                    searchPlaceholder="Buscá una institución…"
+                    emptyMessage="No hay instituciones con ese nombre."
+                  />
                 )}
               />
               <FieldError errors={[errors.institutionId]} />
@@ -236,6 +234,43 @@ export function DonationFormFields({
               />
               <FieldError errors={[errors.deliveryMethod]} />
             </Field>
+            {showPickupAddress && (
+              <div className="mt-3 grid gap-3">
+                <Field data-invalid={!!errors.address}>
+                  <FieldLabel htmlFor="address">Dirección de retiro</FieldLabel>
+                  <Input
+                    id="address"
+                    autoComplete="street-address"
+                    placeholder="Ej: Av. Corrientes 1234, 5° B"
+                    aria-invalid={!!errors.address}
+                    {...register("address")}
+                  />
+                  <FieldError errors={[errors.address]} />
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field data-invalid={!!errors.city}>
+                    <FieldLabel htmlFor="city">Ciudad</FieldLabel>
+                    <Input
+                      id="city"
+                      autoComplete="address-level2"
+                      aria-invalid={!!errors.city}
+                      {...register("city")}
+                    />
+                    <FieldError errors={[errors.city]} />
+                  </Field>
+                  <Field data-invalid={!!errors.province}>
+                    <FieldLabel htmlFor="province">Provincia</FieldLabel>
+                    <Input
+                      id="province"
+                      autoComplete="address-level1"
+                      aria-invalid={!!errors.province}
+                      {...register("province")}
+                    />
+                    <FieldError errors={[errors.province]} />
+                  </Field>
+                </div>
+              </div>
+            )}
           </DetailCard>
         </>
       )}
@@ -270,8 +305,8 @@ function AttachmentField({ label, file, onChange, currentImageUrl, error }: Atta
     <ImageInput
       id="attachment"
       label={label}
-      accept={ATTACHMENT_MIME_TYPES.join(",")}
-      hint="PNG, JPG o WebP de hasta 5 MB"
+      accept={ATTACHMENT_ACCEPT}
+      hint="PNG, JPG, WebP o HEIC de hasta 5 MB"
       file={file}
       currentUrl={currentImageUrl}
       onChange={onChange}
