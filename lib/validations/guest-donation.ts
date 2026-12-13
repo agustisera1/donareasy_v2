@@ -8,6 +8,9 @@ export const guestAccessSchema = z.object({
   lastname: z.string().trim().min(2, "El apellido debe tener al menos 2 caracteres"),
   email: z.string().trim().pipe(z.email("El correo electrónico no es válido")),
   phone: phoneSchema,
+  // Destino elegido en el landing: viaja en el link del correo y se valida al abrirlo.
+  institutionId: z.uuid().optional(),
+  campaignId: z.uuid().optional(),
 });
 
 export type GuestAccessFormSchema = z.infer<typeof guestAccessSchema>;

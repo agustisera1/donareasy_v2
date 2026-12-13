@@ -10,7 +10,14 @@ import { Input } from "@/components/ui/input";
 import { requestGuestAccess } from "@/actions/donations/request-guest-access";
 import { guestAccessSchema, type GuestAccessFormSchema } from "@/lib/validations";
 
-export function GuestAccessForm() {
+interface GuestAccessFormProps {
+  /** Datos de una donación anterior ("Realizar otra donación"). */
+  contact?: Pick<GuestAccessFormSchema, "name" | "lastname" | "email" | "phone"> | null;
+  /** Destino elegido en el landing; viaja en el link del correo. */
+  target?: Pick<GuestAccessFormSchema, "institutionId" | "campaignId">;
+}
+
+export function GuestAccessForm({ contact = null, target = {} }: GuestAccessFormProps) {
   const {
     register,
     control,
@@ -19,7 +26,7 @@ export function GuestAccessForm() {
     formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm<GuestAccessFormSchema>({
     resolver: zodResolver(guestAccessSchema),
-    defaultValues: { name: "", lastname: "", email: "", phone: "" },
+    defaultValues: { name: "", lastname: "", email: "", phone: "", ...contact, ...target },
   });
 
   // setError dentro del submit deja isSubmitSuccessful en false: el form sigue visible.

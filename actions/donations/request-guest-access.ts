@@ -17,7 +17,7 @@ export async function requestGuestAccess(
   const parsed = guestAccessSchema.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", parsed.error.issues[0].message);
 
-  const { name, lastname, email, phone } = parsed.data;
+  const { name, lastname, email, phone, institutionId, campaignId } = parsed.data;
   const supabase = createAdminClient();
 
   const { data: tokenRow, error: insertError } = await supabase
@@ -34,7 +34,11 @@ export async function requestGuestAccess(
   if (insertError) return unexpected("[requestGuestAccess] token", insertError);
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  const magicLink = `${appUrl}/donate/${tokenRow.token}`;
+  const target = new URLSearchParams();
+  if (institutionId) target.set("institution", institutionId);
+  if (campaignId) target.set("campaign", campaignId);
+  const query = target.size > 0 ? `?${target}` : "";
+  const magicLink = `${appUrl}/donate/${tokenRow.token}${query}`;
 
   const { error: emailError } = await resend.emails.send({
     from: "Donareasy <onboarding@resend.dev>",

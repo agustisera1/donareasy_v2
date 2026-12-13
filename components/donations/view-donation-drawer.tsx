@@ -80,6 +80,13 @@ export function ViewDonationDrawer({ donation, open, onOpenChange }: ViewDonatio
                 </DetailItem>
                 {donation.donor.email && <DetailItem label="Email">{donation.donor.email}</DetailItem>}
                 <DetailItem label="Teléfono">{donation.donor.phone}</DetailItem>
+                {donation.delivery_method === "pickup" && donation.donor.address && (
+                  <DetailItem label="Dirección de retiro" stacked>
+                    {[donation.donor.address, donation.donor.city, donation.donor.province]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </DetailItem>
+                )}
               </DetailList>
             </DetailCard>
           )}

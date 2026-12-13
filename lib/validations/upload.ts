@@ -4,6 +4,8 @@ import * as z from "zod";
 export const ATTACHMENT_MIME_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
 export const MAX_FILES_PER_UPLOAD = 20;
+// HEIC se acepta en el selector pero se convierte a JPEG en el browser antes de validar y subir.
+export const ATTACHMENT_ACCEPT = [...ATTACHMENT_MIME_TYPES, "image/heic", "image/heif", ".heic", ".heif"].join(",");
 
 const MIME_MESSAGE = "La imagen debe ser PNG, JPG o WebP";
 const SIZE_MESSAGE = "La imagen no puede pesar más de 5 MB";

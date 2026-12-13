@@ -22,8 +22,9 @@ import { useForm } from "react-hook-form";
 
 export function SignUpForm({
   className,
+  defaultEmail = "",
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: React.ComponentPropsWithoutRef<"div"> & { defaultEmail?: string }) {
   const router = useRouter();
   const {
     register,
@@ -32,7 +33,7 @@ export function SignUpForm({
     formState: { errors, isSubmitting },
   } = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { email: "", password: "", repeatPassword: "" },
+    defaultValues: { email: defaultEmail, password: "", repeatPassword: "" },
   });
 
   async function onSubmit({ email, password }: SignUpInput) {

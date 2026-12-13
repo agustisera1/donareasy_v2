@@ -95,7 +95,7 @@ export function LoginForm({
                 </p>
                 <p>
                   <Link
-                    href="/donate"
+                    href="/"
                     className="underline underline-offset-4 hover:text-primary"
                   >
                     Doná como invitado

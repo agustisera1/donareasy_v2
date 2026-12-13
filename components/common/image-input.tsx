@@ -2,9 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { Eraser, ImagePlus } from "lucide-react";
+import { toast } from "sonner";
 
 import { ImagePreview } from "@/components/common/image-preview";
 import { Button } from "@/components/ui/button";
+import { toUploadableImage } from "@/lib/uploads/heic";
 
 interface ImageInputProps {
   id: string;
@@ -31,12 +33,25 @@ export function ImageInput({
   layout = defaultLayout,
 }: ImageInputProps) {
   const [preview, setPreview] = useState<string | null>(null);
+  const [converting, setConverting] = useState(false);
 
   // El object URL se crea y se libera en los handlers: es la única forma de ver el archivo local.
   function select(next: File | null) {
     if (preview) URL.revokeObjectURL(preview);
     setPreview(next ? URL.createObjectURL(next) : null);
     onChange(next);
+  }
+
+  async function pick(picked: File | null) {
+    if (!picked) return;
+    setConverting(true);
+    try {
+      select(await toUploadableImage(picked));
+    } catch {
+      toast.error("No se pudo leer la imagen. Probá con un PNG o JPG.");
+    } finally {
+      setConverting(false);
+    }
   }
 
   const shown = preview ?? (file ? null : currentUrl);
@@ -48,8 +63,9 @@ export function ImageInput({
       className="sr-only"
       accept={accept}
       aria-invalid={invalid}
+      disabled={converting}
       onChange={(event) => {
-        select(event.target.files?.[0] ?? null);
+        void pick(event.target.files?.[0] ?? null);
         event.target.value = "";
       }}
     />
@@ -65,8 +81,10 @@ export function ImageInput({
         >
           {input}
           <ImagePlus className="size-8" />
-          <span className="text-sm font-medium text-foreground">Subí una imagen</span>
-          {hint && <span className="text-xs">{hint}</span>}
+          <span className="text-sm font-medium text-foreground">
+            {converting ? "Procesando imagen…" : "Subí una imagen"}
+          </span>
+          {hint && !converting && <span className="text-xs">{hint}</span>}
         </label>
       ),
     });

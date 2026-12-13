@@ -1,8 +1,10 @@
 "use server";
 
 import { guestAttachmentPrefix, isAttachmentOf } from "@/lib/policies/attachment";
+import { isActive } from "@/lib/policies/campaign";
 import { fail, unexpected, type ServiceResult } from "@/lib/shared/result";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { todayISODate } from "@/lib/utils";
 import { createGuestDonationSchema, type CreateGuestDonationInput } from "@/lib/validations";
 import { getGuestToken } from "@/queries/guest/get-guest-token";
 
@@ -41,6 +43,18 @@ export async function createGuestDonation(
     if (!institution) return fail("NOT_FOUND", "Institución no encontrada");
   }
 
+  if (data.campaignId) {
+    const { data: campaign, error } = await supabase
+      .from("campaigns")
+      .select("institution_id, finished, termination_date")
+      .eq("id", data.campaignId)
+      .maybeSingle();
+    if (error) return unexpected("[createGuestDonation] campaign", error);
+    if (!campaign || campaign.institution_id !== data.institutionId)
+      return fail("NOT_FOUND", "Campaña no encontrada");
+    if (!isActive(campaign, todayISODate())) return fail("CONFLICT", "La campaña ya finalizó");
+  }
+
   const { data: file } = supabase.storage.from("donations").getPublicUrl(data.attachment.path);
   const { error } = await supabase.rpc("create_guest_donation", {
     p_token: data.token,
@@ -52,6 +66,10 @@ export async function createGuestDonation(
     p_amount: data.amount,
     p_attachment_url: file.publicUrl,
     p_attachment_name: data.attachment.name || null,
+    p_campaign_id: data.campaignId ?? null,
+    p_address: data.pickupAddress?.address ?? null,
+    p_province: data.pickupAddress?.province ?? null,
+    p_city: data.pickupAddress?.city ?? null,
   });
 
   // Dos envíos del mismo link: el segundo pierde el lock y ve el token usado o vencido.

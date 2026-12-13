@@ -25,10 +25,16 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { categoryLabels } from "@/lib/constants";
-import { donateHref } from "@/lib/policies/campaign";
+import { donateHref, guestDonateHref } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution } from "@/lib/types";
 
-export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithInstitution[] }) {
+interface TrendingCampaignCardProps {
+  campaigns: CampaignWithInstitution[];
+  /** `landing`: sin sesión; la institución encabeza la tarjeta y se dona como invitado. */
+  variant?: "donor" | "landing";
+}
+
+export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingCampaignCardProps) {
   const [api, setApi] = useState<CarouselApi>();
   const index = useSyncExternalStore(
     (onChange) => {
@@ -62,7 +68,7 @@ export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithIns
         <CardHeader>
           <CardDescription className="flex items-center gap-1.5 font-medium text-tertiary">
             <TrendingUp className="size-4" />
-            En tendencia
+            {variant === "landing" ? "Campañas activas" : "En tendencia"}
           </CardDescription>
           {campaigns.length > 1 && (
             <CardAction className="flex items-center gap-2">
@@ -77,7 +83,11 @@ export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithIns
         <CarouselContent className="h-full">
           {campaigns.map((campaign) => (
             <CarouselItem key={campaign.id} className="flex flex-col gap-3">
-              <TrendingCampaignSlide campaign={campaign} />
+              <TrendingCampaignSlide
+                campaign={campaign}
+                variant={variant}
+                href={variant === "landing" ? guestDonateHref(campaign) : donateHref(campaign)}
+              />
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -86,30 +96,52 @@ export function TrendingCampaignCard({ campaigns }: { campaigns: CampaignWithIns
   );
 }
 
-function TrendingCampaignSlide({ campaign }: { campaign: CampaignWithInstitution }) {
+interface TrendingCampaignSlideProps {
+  campaign: CampaignWithInstitution;
+  variant: NonNullable<TrendingCampaignCardProps["variant"]>;
+  href: string;
+}
+
+function TrendingCampaignSlide({ campaign, variant, href }: TrendingCampaignSlideProps) {
+  const institution = campaign.institution?.name ?? "Institución";
+  const asks = `Pide ${categoryLabels[campaign.category].toLowerCase()}`;
   return (
     <>
       <CardHeader>
-        <CardTitle className="text-lg">{campaign.type}</CardTitle>
-        <CardDescription>
-          {campaign.institution?.name ?? "Institución"} · Pide {categoryLabels[campaign.category].toLowerCase()}
-        </CardDescription>
+        {variant === "landing" ? (
+          <>
+            <CardTitle className="text-3xl font-bold tracking-tight">{institution}</CardTitle>
+            <CardDescription className="text-lg">
+              <span className="font-medium text-foreground">{campaign.type}</span> · {asks}
+            </CardDescription>
+          </>
+        ) : (
+          <>
+            <CardTitle className="text-lg">{campaign.type}</CardTitle>
+            <CardDescription>
+              {institution} · {asks}
+            </CardDescription>
+          </>
+        )}
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="line-clamp-2 text-sm">{campaign.description}</p>
         <GoalProgress current={campaign.progress.received} goal={campaign.goal} unit="donaciones" />
-        <p className="text-xs text-muted-foreground">
-          {campaign.progress.recent} donación(es) en los últimos 14 días
-        </p>
+        {variant === "donor" && <RecentDonations count={campaign.progress.recent} />}
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className={variant === "landing" ? "mt-auto justify-between gap-3" : "mt-auto"}>
+        {variant === "landing" && <RecentDonations count={campaign.progress.recent} />}
         <Button asChild size="lg" className="bg-tertiary text-tertiary-foreground hover:bg-tertiary/90">
-          <Link href={donateHref(campaign)}>
+          <Link href={href}>
             <HandCoins />
-            Donar
+            {variant === "landing" ? "Donar a esta campaña" : "Donar"}
           </Link>
         </Button>
       </CardFooter>
     </>
   );
+}
+
+function RecentDonations({ count }: { count: number }) {
+  return <p className="text-xs text-muted-foreground">{count} donación(es) en los últimos 14 días</p>;
 }
