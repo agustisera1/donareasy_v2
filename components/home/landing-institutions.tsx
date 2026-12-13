@@ -48,9 +48,9 @@ export function LandingInstitutions({ institutions }: { institutions: LandingIns
                   ? `${institution.activeCampaigns} campaña(s) activa(s)`
                   : "Sin campañas activas"}
               </span>
-              <Button asChild variant="outline" className="border-primary/60">
+              <Button asChild variant="outline">
                 <Link href={`/donate?${new URLSearchParams({ institution: institution.id })}`}>
-                  <Building2 />
+                  <Building2 className="text-primary" />
                   Donar a la institución
                 </Link>
               </Button>
