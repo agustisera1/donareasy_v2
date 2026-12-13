@@ -86,14 +86,14 @@ const DONOR_WEIGHTS = [4, 4, 3, 2, 1, 1];
 
 // Donantes invitados: sin cuenta, una donación cada uno.
 const GUESTS = [
-  ["Ramiro", "Acosta", "3516001001"],
-  ["Paula", "Benítez", "2216002002"],
-  ["Esteban", "Castro", "1146003003"],
-  ["Julieta", "Díaz", "3516004004"],
-  ["Tomás", "Herrera", "2216005005"],
-  ["Agustina", "Molina", "1146006006"],
-  ["Nicolás", "Romero", "3516007007"],
-  ["Florencia", "Vega", "2216008008"],
+  ["Ramiro", "Acosta", "3416001001", "Bv. Oroño 1450"],
+  ["Paula", "Benítez", "3416002002", "Córdoba 2350"],
+  ["Esteban", "Castro", "3416003003", "Pellegrini 980"],
+  ["Julieta", "Díaz", "3416004004", "San Lorenzo 1720"],
+  ["Tomás", "Herrera", "3416005005", "Av. Francia 640"],
+  ["Agustina", "Molina", "3416006006", "Mendoza 3105"],
+  ["Nicolás", "Romero", "3416007007", "Bv. Rondeau 2210"],
+  ["Florencia", "Vega", "3416008008", "Entre Ríos 455"],
 ];
 
 const CAMPAIGNS = [
@@ -298,10 +298,13 @@ async function seed() {
   const guestIds = await insertReturningIds(
     supabase,
     "donors",
-    GUESTS.map(([name, lastname, phone]) => ({
+    GUESTS.map(([name, lastname, phone, address]) => ({
       name,
       lastname,
       phone,
+      address,
+      province: "Santa Fe",
+      city: "Rosario",
       email: `${name.toLowerCase()}.${lastname.toLowerCase()}@example.com`.normalize("NFD").replace(/\p{Diacritic}/gu, ""),
       is_guest: true,
     })),
