@@ -57,7 +57,7 @@ export function Hero() {
               <p className="text-sm text-muted-foreground leading-tight">
                 O bien{" "}
                 <Link
-                  href="/donate"
+                  href="/"
                   className="text-primary hover:underline underline-offset-4 font-medium underline"
                 >
                   Doná como invitado
