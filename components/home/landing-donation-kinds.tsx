@@ -1,7 +1,4 @@
-import Link from "next/link";
 import { Building2, HandHeart, Megaphone } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
 
 const KINDS = [
   {
@@ -23,24 +20,16 @@ const KINDS = [
 
 export function LandingDonationKinds() {
   return (
-    <div className="space-y-5">
-      <dl className="grid gap-4">
-        {KINDS.map((kind) => (
-          <div key={kind.title} className="flex gap-3">
-            <span className="mt-0.5 shrink-0">{kind.icon}</span>
-            <div>
-              <dt className="font-medium">{kind.title}</dt>
-              <dd className="text-sm text-muted-foreground">{kind.description}</dd>
-            </div>
+    <dl className="grid gap-4">
+      {KINDS.map((kind) => (
+        <div key={kind.title} className="flex gap-3">
+          <span className="mt-0.5 shrink-0">{kind.icon}</span>
+          <div>
+            <dt className="font-medium">{kind.title}</dt>
+            <dd className="text-sm text-muted-foreground">{kind.description}</dd>
           </div>
-        ))}
-      </dl>
-      <Button asChild variant="outline">
-        <Link href="/donate">
-          <HandHeart />
-          Donar sin elegir institución
-        </Link>
-      </Button>
-    </div>
+        </div>
+      ))}
+    </dl>
   );
 }

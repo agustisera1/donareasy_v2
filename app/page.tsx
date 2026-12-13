@@ -71,7 +71,13 @@ async function Landing() {
               <div className="space-y-1">
                 <h2 className="text-2xl font-semibold tracking-tight">Instituciones</h2>
                 <p className="text-muted-foreground">
-                  Doná directo a una institución y ella decide a qué destinarlo.
+                  Doná directo a una institución y ella decide a qué destinarlo.{" "}
+                  <Link
+                    href="/donate"
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    Donar sin elegir institución
+                  </Link>
                 </p>
               </div>
               <LandingInstitutions institutions={landing.data.institutions} />
