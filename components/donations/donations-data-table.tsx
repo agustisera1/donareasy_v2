@@ -12,7 +12,6 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DataTable } from "@/components/common/data-table";
 import { DataTableColumnHeader } from "@/components/common/data-table-column-header";
 import { DataTableRowAction } from "@/components/common/data-table-row-action";
-import { DataTableTabs } from "@/components/common/data-table-tabs";
 import { acceptDonation } from "@/actions/donations/accept";
 import { cancelDonation } from "@/actions/donations/cancel";
 import { deliverDonation } from "@/actions/donations/deliver";
@@ -25,7 +24,7 @@ import { formatDate } from "@/lib/utils";
 import { categorySchema } from "@/lib/validations";
 import { CategoryBadge } from "@/components/common/category-badge";
 import { CreateDonationDrawer } from "./create-donation-drawer";
-import { donationTypeTabs, parseDonationTypeTab, type InstitutionOption } from "./donation-form-model";
+import type { InstitutionOption } from "./donation-form-model";
 import { EditDonationDrawer } from "./edit-donation-drawer";
 import { RejectDonationDialog } from "./reject-donation-dialog";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -52,9 +51,6 @@ interface DonationsDataTableProps {
 export function DonationsDataTable({ rows, actor, institutions }: DonationsDataTableProps) {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
-  const type = parseDonationTypeTab(searchParams.get("type") ?? undefined);
-  const visibleRows =
-    type === "all" ? rows : rows?.filter((donation) => (donation.amount !== null) === (type === "money"));
   const pathname = usePathname();
   const [panel, setPanel] = useState<Panel>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -196,11 +192,10 @@ export function DonationsDataTable({ rows, actor, institutions }: DonationsDataT
     <>
       <DataTable
         columns={columns}
-        data={visibleRows ?? []}
+        data={rows ?? []}
         errorMessage={rows ? null : "No se pudieron cargar las donaciones. Recargá la página."}
         emptyMessage="No hay donaciones disponibles"
         countLabel={(count) => `${count} donación(es)`}
-        toolbar={<DataTableTabs param="type" options={donationTypeTabs} value={type} />}
         actions={
           isDonor && (
             <Button size="lg" onClick={() => open("create")}>

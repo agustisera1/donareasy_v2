@@ -65,13 +65,3 @@ export const toPickupAddress = (values: DonationFormValues): CreateGuestDonation
   needsPickupAddress(values)
     ? { address: values.address, province: values.province, city: values.city }
     : null;
-
-export const donationTypeTabs = [
-  { value: "all", label: "Todas" },
-  { value: "money", label: "Monetarias" },
-  { value: "goods", label: "Bienes" },
-] as const;
-export type DonationTypeTab = (typeof donationTypeTabs)[number]["value"];
-
-export const parseDonationTypeTab = (raw: string | undefined): DonationTypeTab =>
-  donationTypeTabs.find((tab) => tab.value === raw)?.value ?? "all";
