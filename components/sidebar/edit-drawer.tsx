@@ -3,10 +3,13 @@
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { Fragment } from "react";
+import { BookOpen, Home, ImageIcon, Landmark, Lock, Phone, User } from "lucide-react";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { updateDonor, updateInstitution } from "@/actions/user/update";
 import { ArPhoneInput } from "@/components/common/ar-phone-input";
+import { DetailCard } from "@/components/common/detail-card";
+import { DetailItem, DetailList } from "@/components/common/detail-list";
 import { DrawerLayout } from "@/components/common/drawer-layout";
 import { ImageInput } from "@/components/common/image-input";
 import { Button } from "@/components/ui/button";
@@ -24,9 +27,7 @@ import {
 import { userKeys } from "@/hooks/user-keys";
 import type { ServiceResult } from "@/lib/shared/result";
 import { uploadInstitutionImage } from "@/lib/uploads/upload-institution-image";
-
-type DonorEditFormData = DonorEditFormSchema;
-type InstitutionEditFormData = InstitutionEditFormSchema;
+import { formatDate } from "@/lib/utils";
 
 interface EditDrawerProps {
   open: boolean;
@@ -43,13 +44,9 @@ export function EditDrawer({
   const isInstitution = user?.role === "institution";
   const queryClient = useQueryClient();
 
-  // Form para donor
-  const donorForm = useForm<DonorEditFormData>({
+  const donorForm = useForm<DonorEditFormSchema>({
     resolver: zodResolver(donorEditSchema),
     defaultValues: {
-      name: "",
-      lastname: "",
-      dni: "",
       phone: "",
       address: "",
       province: "",
@@ -57,9 +54,6 @@ export function EditDrawer({
     },
     values: isDonor
       ? {
-          name: user.name,
-          lastname: user.lastname,
-          dni: user.dni.toString(),
           phone: user.phone,
           address: user.address,
           province: user.province,
@@ -68,8 +62,7 @@ export function EditDrawer({
       : undefined,
   });
 
-  // Form para institution
-  const institutionForm = useForm<InstitutionEditFormData>({
+  const institutionForm = useForm<InstitutionEditFormSchema>({
     resolver: zodResolver(institutionEditFormSchema),
     defaultValues: {
       director: "",
@@ -96,6 +89,8 @@ export function EditDrawer({
   });
 
   const isSubmitting = donorForm.formState.isSubmitting || institutionForm.formState.isSubmitting;
+  const donorErrors = donorForm.formState.errors;
+  const institutionErrors = institutionForm.formState.errors;
 
   function close() {
     donorForm.reset();
@@ -127,6 +122,7 @@ export function EditDrawer({
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       title="Editar perfil"
       description="Editar los datos del usuario"
+      wide
       footer={
         <>
           <Button
@@ -148,217 +144,223 @@ export function EditDrawer({
       }
     >
       {isDonor ? (
-        <Fragment>
-          <form id="edit-profile-form" onSubmit={submitDonor} className="grid grid-cols-2 gap-4">
-            <Field data-invalid={!!donorForm.formState.errors.name}>
-              <FieldLabel htmlFor="name">Nombre</FieldLabel>
-              <Input
-                id="name"
-                disabled
-                aria-invalid={!!donorForm.formState.errors.name}
-                {...donorForm.register("name")}
-                placeholder="Nombre"
-              />
-              <FieldError errors={[donorForm.formState.errors.name]} />
-            </Field>
-
-            <Field data-invalid={!!donorForm.formState.errors.lastname}>
-              <FieldLabel htmlFor="lastname">Apellido</FieldLabel>
-              <Input
-                id="lastname"
-                disabled
-                aria-invalid={!!donorForm.formState.errors.lastname}
-                {...donorForm.register("lastname")}
-                placeholder="Apellido"
-              />
-              <FieldError errors={[donorForm.formState.errors.lastname]} />
-            </Field>
-
-            <Field data-invalid={!!donorForm.formState.errors.dni}>
-              <FieldLabel htmlFor="dni">DNI</FieldLabel>
-              <Input
-                disabled
-                id="dni"
-                type="text"
-                inputMode="numeric"
-                aria-invalid={!!donorForm.formState.errors.dni}
-                {...donorForm.register("dni")}
-                placeholder="DNI"
-              />
-              <FieldError errors={[donorForm.formState.errors.dni]} />
-            </Field>
-
-            <Field data-invalid={!!donorForm.formState.errors.phone}>
-              <FieldLabel htmlFor="phone">Teléfono</FieldLabel>
-              <Controller
-                control={donorForm.control}
-                name="phone"
-                render={({ field }) => (
-                  <ArPhoneInput
-                    id="phone"
-                    autoComplete="tel"
-                    aria-invalid={!!donorForm.formState.errors.phone}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                  />
-                )}
-              />
-              <FieldError errors={[donorForm.formState.errors.phone]} />
-            </Field>
-
-            <Field data-invalid={!!donorForm.formState.errors.province}>
-              <FieldLabel htmlFor="province">Provincia</FieldLabel>
-              <Input
-                id="province"
-                aria-invalid={!!donorForm.formState.errors.province}
-                {...donorForm.register("province")}
-                placeholder="Provincia"
-              />
-              <FieldError errors={[donorForm.formState.errors.province]} />
-            </Field>
-
-            <Field data-invalid={!!donorForm.formState.errors.city}>
-              <FieldLabel htmlFor="city">Localidad</FieldLabel>
-              <Input
-                id="city"
-                aria-invalid={!!donorForm.formState.errors.city}
-                {...donorForm.register("city")}
-                placeholder="Ciudad"
-              />
-              <FieldError errors={[donorForm.formState.errors.city]} />
-            </Field>
-
-            <Field data-invalid={!!donorForm.formState.errors.address}>
-              <FieldLabel htmlFor="address">Dirección</FieldLabel>
-              <Input
-                id="address"
-                aria-invalid={!!donorForm.formState.errors.address}
-                {...donorForm.register("address")}
-                placeholder="Dirección"
-              />
-              <FieldError errors={[donorForm.formState.errors.address]} />
-            </Field>
-          </form>
-        </Fragment>
-      ) : isInstitution ? (
-        <Fragment>
-          <form id="edit-profile-form" onSubmit={submitInstitution} className="grid grid-cols-2 gap-4">
-            <Controller
-              control={institutionForm.control}
-              name="image"
-              render={({ field, fieldState }) => (
-                <ImageInput
-                  id="institution-image"
-                  label="Foto de perfil"
-                  accept={ATTACHMENT_ACCEPT}
-                  hint="PNG, JPG, WebP o HEIC de hasta 5 MB"
-                  file={field.value}
-                  currentUrl={user.image_url}
-                  onChange={field.onChange}
-                  invalid={!!fieldState.error}
-                  layout={({ body, actions }) => (
-                    <Field className="col-span-2" data-invalid={!!fieldState.error}>
-                      <div className="flex items-center justify-between gap-2">
-                        <FieldLabel htmlFor="institution-image">Foto de perfil</FieldLabel>
-                        {actions}
-                      </div>
-                      {body}
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
+        <div className="grid gap-3">
+          <form id="edit-profile-form" onSubmit={submitDonor} className="grid gap-3">
+            <DetailCard title="Contacto" icon={<Phone />}>
+              <Field data-invalid={!!donorErrors.phone}>
+                <FieldLabel htmlFor="phone">Teléfono</FieldLabel>
+                <Controller
+                  control={donorForm.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <ArPhoneInput
+                      id="phone"
+                      autoComplete="tel"
+                      aria-invalid={!!donorErrors.phone}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
                   )}
                 />
-              )}
-            />
+                <FieldError errors={[donorErrors.phone]} />
+              </Field>
+            </DetailCard>
 
-            <Field data-invalid={!!institutionForm.formState.errors.director}>
-              <FieldLabel htmlFor="director">Director</FieldLabel>
-              <Input
-                id="director"
-                aria-invalid={!!institutionForm.formState.errors.director}
-                {...institutionForm.register("director")}
-                placeholder="Director"
-              />
-              <FieldError errors={[institutionForm.formState.errors.director]} />
-            </Field>
+            <DetailCard title="Domicilio" icon={<Home />}>
+              <div className="grid gap-4">
+                <Field data-invalid={!!donorErrors.address}>
+                  <FieldLabel htmlFor="address">Dirección</FieldLabel>
+                  <Input
+                    id="address"
+                    aria-invalid={!!donorErrors.address}
+                    {...donorForm.register("address")}
+                    placeholder="Dirección"
+                  />
+                  <FieldError errors={[donorErrors.address]} />
+                </Field>
 
-            <Field data-invalid={!!institutionForm.formState.errors.bank}>
-              <FieldLabel htmlFor="bank">CBU/Alias</FieldLabel>
-              <Input
-                id="bank"
-                aria-invalid={!!institutionForm.formState.errors.bank}
-                {...institutionForm.register("bank")}
-                placeholder="CBU o Alias"
-              />
-              <FieldError errors={[institutionForm.formState.errors.bank]} />
-            </Field>
+                <Field data-invalid={!!donorErrors.city}>
+                  <FieldLabel htmlFor="city">Localidad</FieldLabel>
+                  <Input
+                    id="city"
+                    aria-invalid={!!donorErrors.city}
+                    {...donorForm.register("city")}
+                    placeholder="Ciudad"
+                  />
+                  <FieldError errors={[donorErrors.city]} />
+                </Field>
 
-            <Field data-invalid={!!institutionForm.formState.errors.phone}>
-              <FieldLabel htmlFor="institution-phone">Teléfono</FieldLabel>
+                <Field data-invalid={!!donorErrors.province}>
+                  <FieldLabel htmlFor="province">Provincia</FieldLabel>
+                  <Input
+                    id="province"
+                    aria-invalid={!!donorErrors.province}
+                    {...donorForm.register("province")}
+                    placeholder="Provincia"
+                  />
+                  <FieldError errors={[donorErrors.province]} />
+                </Field>
+              </div>
+            </DetailCard>
+          </form>
+
+          <ReadOnlyCard>
+            <DetailItem label="Nombre">{user.name}</DetailItem>
+            <DetailItem label="Apellido">{user.lastname}</DetailItem>
+            <DetailItem label="DNI">{user.dni}</DetailItem>
+            <DetailItem label="Correo">{user.email}</DetailItem>
+          </ReadOnlyCard>
+        </div>
+      ) : isInstitution ? (
+        <div className="grid gap-3">
+          <form id="edit-profile-form" onSubmit={submitInstitution} className="grid gap-3">
+            <DetailCard title="Foto de perfil" icon={<ImageIcon />}>
               <Controller
                 control={institutionForm.control}
-                name="phone"
-                render={({ field }) => (
-                  <ArPhoneInput
-                    id="institution-phone"
-                    autoComplete="tel"
-                    aria-invalid={!!institutionForm.formState.errors.phone}
-                    value={field.value}
+                name="image"
+                render={({ field, fieldState }) => (
+                  <ImageInput
+                    id="institution-image"
+                    label="Foto de perfil"
+                    accept={ATTACHMENT_ACCEPT}
+                    hint="PNG, JPG, WebP o HEIC de hasta 5 MB"
+                    file={field.value}
+                    currentUrl={user.image_url}
                     onChange={field.onChange}
-                    onBlur={field.onBlur}
+                    invalid={!!fieldState.error}
+                    layout={({ body, actions }) => (
+                      <Field data-invalid={!!fieldState.error}>
+                        <div className="flex items-center justify-between gap-2">
+                          <FieldLabel htmlFor="institution-image">Imagen</FieldLabel>
+                          {actions}
+                        </div>
+                        {body}
+                        <FieldError errors={[fieldState.error]} />
+                      </Field>
+                    )}
                   />
                 )}
               />
-              <FieldError errors={[institutionForm.formState.errors.phone]} />
-            </Field>
+            </DetailCard>
 
-            <Field data-invalid={!!institutionForm.formState.errors.province}>
-              <FieldLabel htmlFor="province">Provincia</FieldLabel>
-              <Input
-                id="province"
-                aria-invalid={!!institutionForm.formState.errors.province}
-                {...institutionForm.register("province")}
-                placeholder="Provincia"
-              />
-              <FieldError errors={[institutionForm.formState.errors.province]} />
-            </Field>
+            <DetailCard title="Datos de la institución" icon={<User />}>
+              <Field data-invalid={!!institutionErrors.director}>
+                <FieldLabel htmlFor="director">Director a cargo</FieldLabel>
+                <Input
+                  id="director"
+                  aria-invalid={!!institutionErrors.director}
+                  {...institutionForm.register("director")}
+                  placeholder="Director"
+                />
+                <FieldError errors={[institutionErrors.director]} />
+              </Field>
+            </DetailCard>
 
-            <Field data-invalid={!!institutionForm.formState.errors.city}>
-              <FieldLabel htmlFor="city">Localidad</FieldLabel>
-              <Input
-                id="city"
-                aria-invalid={!!institutionForm.formState.errors.city}
-                {...institutionForm.register("city")}
-                placeholder="Ciudad"
-              />
-              <FieldError errors={[institutionForm.formState.errors.city]} />
-            </Field>
+            <DetailCard title="Contacto" icon={<Phone />}>
+              <Field data-invalid={!!institutionErrors.phone}>
+                <FieldLabel htmlFor="institution-phone">Teléfono</FieldLabel>
+                <Controller
+                  control={institutionForm.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <ArPhoneInput
+                      id="institution-phone"
+                      autoComplete="tel"
+                      aria-invalid={!!institutionErrors.phone}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
+                  )}
+                />
+                <FieldError errors={[institutionErrors.phone]} />
+              </Field>
+            </DetailCard>
 
-            <Field data-invalid={!!institutionForm.formState.errors.address}>
-              <FieldLabel htmlFor="address">Dirección</FieldLabel>
-              <Input
-                id="address"
-                aria-invalid={!!institutionForm.formState.errors.address}
-                {...institutionForm.register("address")}
-                placeholder="Dirección"
-              />
-              <FieldError errors={[institutionForm.formState.errors.address]} />
-            </Field>
+            <DetailCard title="Domicilio" icon={<Home />}>
+              <div className="grid gap-4">
+                <Field data-invalid={!!institutionErrors.address}>
+                  <FieldLabel htmlFor="address">Dirección</FieldLabel>
+                  <Input
+                    id="address"
+                    aria-invalid={!!institutionErrors.address}
+                    {...institutionForm.register("address")}
+                    placeholder="Dirección"
+                  />
+                  <FieldError errors={[institutionErrors.address]} />
+                </Field>
 
-            <Field className="col-span-2" data-invalid={!!institutionForm.formState.errors.lore}>
-              <FieldLabel htmlFor="lore">Acerca de la institución</FieldLabel>
-              <Textarea
-                id="lore"
-                aria-invalid={!!institutionForm.formState.errors.lore}
-                {...institutionForm.register("lore")}
-                placeholder="Descripción de la institución..."
-                rows={4}
-              />
-              <FieldError errors={[institutionForm.formState.errors.lore]} />
-            </Field>
+                <Field data-invalid={!!institutionErrors.city}>
+                  <FieldLabel htmlFor="city">Localidad</FieldLabel>
+                  <Input
+                    id="city"
+                    aria-invalid={!!institutionErrors.city}
+                    {...institutionForm.register("city")}
+                    placeholder="Ciudad"
+                  />
+                  <FieldError errors={[institutionErrors.city]} />
+                </Field>
+
+                <Field data-invalid={!!institutionErrors.province}>
+                  <FieldLabel htmlFor="province">Provincia</FieldLabel>
+                  <Input
+                    id="province"
+                    aria-invalid={!!institutionErrors.province}
+                    {...institutionForm.register("province")}
+                    placeholder="Provincia"
+                  />
+                  <FieldError errors={[institutionErrors.province]} />
+                </Field>
+              </div>
+            </DetailCard>
+
+            <DetailCard title="Donaciones de dinero" icon={<Landmark />}>
+              <Field data-invalid={!!institutionErrors.bank}>
+                <FieldLabel htmlFor="bank">Alias | CBU</FieldLabel>
+                <Input
+                  id="bank"
+                  aria-invalid={!!institutionErrors.bank}
+                  {...institutionForm.register("bank")}
+                  placeholder="CBU o Alias"
+                />
+                <FieldError errors={[institutionErrors.bank]} />
+              </Field>
+            </DetailCard>
+
+            <DetailCard title="Acerca de la institución" icon={<BookOpen />}>
+              <Field data-invalid={!!institutionErrors.lore}>
+                <FieldLabel htmlFor="lore">Descripción</FieldLabel>
+                <Textarea
+                  id="lore"
+                  aria-invalid={!!institutionErrors.lore}
+                  {...institutionForm.register("lore")}
+                  placeholder="Descripción de la institución..."
+                  rows={4}
+                />
+                <FieldError errors={[institutionErrors.lore]} />
+              </Field>
+            </DetailCard>
           </form>
-        </Fragment>
+
+          <ReadOnlyCard>
+            <DetailItem label="Nombre">{user.name}</DetailItem>
+            <DetailItem label="Correo">{user.email}</DetailItem>
+            <DetailItem label="Fundación">
+              {user.foundation_date ? formatDate(user.foundation_date, "short") : "No especificada"}
+            </DetailItem>
+          </ReadOnlyCard>
+        </div>
       ) : null}
     </DrawerLayout>
+  );
+}
+
+function ReadOnlyCard({ children }: { children: ReactNode }) {
+  return (
+    <DetailCard title="Datos no modificables" icon={<Lock />}>
+      <p className="mb-3 text-muted-foreground">Estos valores no son modificables.</p>
+      <DetailList>{children}</DetailList>
+    </DetailCard>
   );
 }
