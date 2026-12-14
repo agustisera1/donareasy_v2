@@ -12,6 +12,7 @@ import { guestDonationFormSchema, type DonationFormValues } from "@/lib/validati
 import type { DonationCampaign } from "./create-donation-drawer";
 import { DonationFormFields } from "./donation-form-fields";
 import {
+  campaignFormDefaults,
   emptyDonationForm,
   toContentInput,
   toInstitutionId,
@@ -39,7 +40,7 @@ export function GuestDonationForm({
     defaultValues: {
       ...emptyDonationForm,
       institutionId: campaign?.institutionId ?? institutionId ?? "",
-      category: campaign?.category ?? emptyDonationForm.category,
+      ...(campaign?.category && campaignFormDefaults(campaign.category)),
     },
   });
   const { handleSubmit, formState: { isSubmitting } } = form;

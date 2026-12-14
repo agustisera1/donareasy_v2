@@ -69,9 +69,9 @@ export const categoryTranslations: Record<
     description:
       "Ejemplos: juguetes, juegos de mesa, pelotas, artículos deportivos, materiales de arte y manualidades, etc.",
   },
-  other: {
-    label: "Otros",
-    description: "Para donaciones que no encajan en las categorías anteriores.",
+  money: {
+    label: "Monetaria",
+    description: "Donaciones de dinero por transferencia bancaria.",
   },
 };
 

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Apple, BookOpen, HeartPulse, Package, Shirt, Sofa, SprayCan, ToyBrick } from "lucide-react";
+import { Apple, Banknote, BookOpen, HeartPulse, Shirt, Sofa, SprayCan, ToyBrick } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { categoryTranslations } from "@/lib/constants";
@@ -14,7 +14,7 @@ export const categoryTones: Record<DonationCategory, string> = {
   health: "bg-category-health/15 text-category-health dark:bg-category-health/20",
   household: "bg-category-household/15 text-category-household dark:bg-category-household/20",
   toys: "bg-category-toys/15 text-category-toys dark:bg-category-toys/20",
-  other: "bg-category-other/15 text-category-other dark:bg-category-other/20",
+  money: "bg-category-money/15 text-category-money dark:bg-category-money/20",
 };
 
 // Tamaño destacado del badge: lo reusa la tarjeta "Otras categorías" del ranking.
@@ -28,7 +28,7 @@ const categoryIcons: Record<DonationCategory, LucideIcon> = {
   health: HeartPulse,
   household: Sofa,
   toys: ToyBrick,
-  other: Package,
+  money: Banknote,
 };
 
 interface CategoryBadgeProps {

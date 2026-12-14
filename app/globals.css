@@ -52,7 +52,7 @@
   --category-health: oklch(0.52 0.18 25);
   --category-household: oklch(0.52 0.1 85);
   --category-toys: oklch(0.5 0.16 305);
-  --category-other: oklch(0.5 0.02 107);
+  --category-money: oklch(0.5 0.02 107);
   --delivery-pickup: oklch(0.52 0.1 175);
   --delivery-shipment: oklch(0.52 0.12 225);
   --delivery-transfer: oklch(0.5 0.15 290);
@@ -104,7 +104,7 @@
   --category-health: oklch(0.8 0.12 25);
   --category-household: oklch(0.84 0.1 90);
   --category-toys: oklch(0.8 0.11 305);
-  --category-other: oklch(0.82 0.02 107);
+  --category-money: oklch(0.82 0.02 107);
   --delivery-pickup: oklch(0.82 0.09 175);
   --delivery-shipment: oklch(0.82 0.09 225);
   --delivery-transfer: oklch(0.8 0.11 290);
@@ -150,7 +150,7 @@
   --color-category-health: var(--category-health);
   --color-category-household: var(--category-household);
   --color-category-toys: var(--category-toys);
-  --color-category-other: var(--category-other);
+  --color-category-money: var(--category-money);
   --color-delivery-pickup: var(--delivery-pickup);
   --color-delivery-shipment: var(--delivery-shipment);
   --color-delivery-transfer: var(--delivery-transfer);

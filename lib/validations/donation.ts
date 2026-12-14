@@ -28,7 +28,7 @@ const donationFormFields = z.object({
 
 type ContentFields = Pick<
   z.infer<typeof donationFormFields>,
-  "donationType" | "amount" | "description"
+  "donationType" | "amount" | "description" | "category"
 >;
 
 function refineContent(data: ContentFields, ctx: z.RefinementCtx) {
@@ -38,6 +38,8 @@ function refineContent(data: ContentFields, ctx: z.RefinementCtx) {
     ctx.addIssue({ code: "custom", path: ["amount"], message: "El monto no admite centavos" });
   if (data.donationType === "goods" && !data.description)
     ctx.addIssue({ code: "custom", path: ["description"], message: "La descripción es obligatoria" });
+  if (data.donationType === "goods" && data.category === "money")
+    ctx.addIssue({ code: "custom", path: ["category"], message: "Elegí una categoría" });
 }
 
 type FormFields = z.infer<typeof donationFormFields>;
@@ -82,6 +84,11 @@ const donationContentInput = z.object({
   amount: z.number().int("El monto no admite centavos").positive("El monto debe ser mayor a 0").nullable(),
 });
 
+// Igual que el CHECK donations_money_category: la categoría monetaria es la de las donaciones con monto.
+const hasMoneyCategory = (data: { category: string; amount: number | null }) =>
+  (data.category === "money") === (data.amount !== null);
+const moneyCategoryError = { message: "La categoría monetaria es solo para donaciones de dinero", path: ["category"] };
+
 const attachmentInput = z.object({
   path: z.string().min(1, "La imagen es obligatoria").max(300),
   name: z.string().trim().max(200),
@@ -93,6 +100,7 @@ export const createDonationSchema = donationContentInput
     campaignId: z.uuid("Campaña inválida").optional(),
     attachment: attachmentInput,
   })
+  .refine(hasMoneyCategory, moneyCategoryError)
   .refine((data) => !data.campaignId || data.institutionId, {
     message: "Una donación a una campaña va dirigida a su institución",
     path: ["institutionId"],
@@ -102,7 +110,7 @@ export type CreateDonationInput = z.infer<typeof createDonationSchema>;
 export const updateDonationSchema = donationContentInput.extend({
   donationId: z.int().positive("Donación inválida"),
   attachment: attachmentInput.optional(),
-});
+}).refine(hasMoneyCategory, moneyCategoryError);
 export type UpdateDonationInput = z.infer<typeof updateDonationSchema>;
 
 export const donationIdSchema = z.object({ donationId: z.int().positive("Donación inválida") });
@@ -125,6 +133,7 @@ export const createGuestDonationSchema = donationContentInput
     attachment: attachmentInput,
     pickupAddress: z.object(pickupAddressFields).nullable(),
   })
+  .refine(hasMoneyCategory, moneyCategoryError)
   .refine((data) => !data.campaignId || data.institutionId, {
     message: "Una donación a una campaña va dirigida a su institución",
     path: ["institutionId"],
