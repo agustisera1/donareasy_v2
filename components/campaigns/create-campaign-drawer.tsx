@@ -21,7 +21,7 @@ export function CreateCampaignDrawer({ open, onOpenChange }: CreateCampaignDrawe
       defaultValues={{
         type: "",
         description: "",
-        category: "other",
+        category: "money",
         goal: 10,
         quantity: "",
         termination_date: "",

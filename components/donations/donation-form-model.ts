@@ -1,4 +1,4 @@
-import type { Donation } from "@/lib/types";
+import type { Donation, DonationCategory } from "@/lib/types";
 import {
   needsPickupAddress,
   type CreateDonationInput,
@@ -13,7 +13,7 @@ export const emptyDonationForm: DonationFormValues = {
   openDonation: false,
   institutionId: "",
   deliveryMethod: "pickup",
-  category: "other",
+  category: "food",
   amount: "",
   name: "",
   description: "",
@@ -22,6 +22,12 @@ export const emptyDonationForm: DonationFormValues = {
   province: "",
   city: "",
 };
+
+// Una campaña que pide dinero arranca como monetaria; si pide bienes, con su categoría.
+export const campaignFormDefaults = (category: DonationCategory): Partial<DonationFormValues> =>
+  category === "money"
+    ? { donationType: "money", deliveryMethod: "transfer" }
+    : { category };
 
 export function formValuesFromDonation(donation: Donation): DonationFormValues {
   return {
@@ -45,7 +51,7 @@ export function toContentInput(values: DonationFormValues) {
   const isMoney = values.donationType === "money";
   return {
     deliveryMethod: values.deliveryMethod,
-    category: values.category,
+    category: isMoney ? "money" : values.category,
     name: isMoney ? null : values.name || null,
     description: isMoney ? null : values.description || null,
     amount: isMoney ? Number(values.amount) : null,

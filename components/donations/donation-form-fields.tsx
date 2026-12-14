@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { categoryTranslations, deliveryMethodTranslations } from "@/lib/constants";
-import { DONATION_CATEGORIES, type DeliveryMethod } from "@/lib/types";
+import { GOODS_CATEGORIES, type DeliveryMethod } from "@/lib/types";
 import { ATTACHMENT_ACCEPT, needsPickupAddress, type DonationFormValues } from "@/lib/validations";
 import type { InstitutionOption } from "./donation-form-model";
 
@@ -117,9 +117,7 @@ export function DonationFormFields({
                     onValueChange={(value: DonationFormValues["donationType"]) => {
                       field.onChange(value);
                       // Un monetario siempre es transferencia; al volver a bienes se parte de retiro.
-                      setValue("deliveryMethod", value === "money" ? "transfer" : "pickup");
-                      if (value === "money") setValue("category", "other");
-                    }}
+                      setValue("deliveryMethod", value === "money" ? "transfer" : "pickup");                    }}
                   >
                     <SelectTrigger id="donationType" className="w-full">
                       <SelectValue />
@@ -178,7 +176,7 @@ export function DonationFormFields({
                   <InfoTooltip label="Qué incluye cada categoría" className="sm:max-w-2xl">
                     <InfoTooltipList
                       columns={2}
-                      items={DONATION_CATEGORIES.map((value) => categoryTranslations[value])}
+                      items={GOODS_CATEGORIES.map((value) => categoryTranslations[value])}
                     />
                   </InfoTooltip>
                 </div>
@@ -191,7 +189,7 @@ export function DonationFormFields({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {DONATION_CATEGORIES.map((value) => (
+                        {GOODS_CATEGORIES.map((value) => (
                           <SelectItem key={value} value={value}>
                             {categoryTranslations[value].label}
                           </SelectItem>

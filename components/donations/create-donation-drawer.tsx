@@ -14,6 +14,7 @@ import type { DonationCategory } from "@/lib/types";
 import { donationFormSchema, type DonationFormValues } from "@/lib/validations";
 import { DonationFormFields } from "./donation-form-fields";
 import {
+  campaignFormDefaults,
   emptyDonationForm,
   toContentInput,
   toInstitutionId,
@@ -39,7 +40,7 @@ export function CreateDonationDrawer({
   const defaultValues = {
     ...emptyDonationForm,
     institutionId: campaign?.institutionId ?? "",
-    category: campaign?.category ?? emptyDonationForm.category,
+    ...(campaign?.category && campaignFormDefaults(campaign.category)),
   };
   const form = useForm<DonationFormValues>({
     resolver: zodResolver(donationFormSchema),
