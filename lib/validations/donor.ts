@@ -20,8 +20,8 @@ export const donorSchema = z.object({
   phone: phoneSchema,
 });
 
-// Schema para el formulario de edición de donor (sin cambios, mismo schema)
-export const donorEditSchema = donorSchema;
+// Nombre, apellido y DNI no se editan después del onboarding.
+export const donorEditSchema = donorSchema.omit({ name: true, lastname: true, dni: true });
 
 // Tipo inferido del schema
 export type DonorFormSchema = z.infer<typeof donorSchema>;

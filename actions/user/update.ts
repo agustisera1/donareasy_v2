@@ -22,7 +22,7 @@ export async function updateDonor(input: DonorEditFormSchema): Promise<ServiceRe
   const supabase = await createClient();
   const { error } = await supabase
     .from("donors")
-    .update({ ...parsed.data, dni: parseInt(parsed.data.dni, 10) })
+    .update(parsed.data)
     .eq("id", auth.data.entityId);
   if (error) return unexpected("[updateDonor]", error);
 
