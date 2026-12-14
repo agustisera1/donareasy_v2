@@ -32,7 +32,7 @@ import { ProfileDrawer } from "./profile-drawer";
 import { EditDrawer } from "./edit-drawer";
 import { useUser } from "@/hooks/use-user";
 import { useQueryClient } from "@tanstack/react-query";
-import { Logo } from "@/components/logo";
+import { BrandLink } from "@/components/brand-link";
 
 const items = [
   {
@@ -95,12 +95,7 @@ export function AppSidebar({
   return (
     <Sidebar>
       <SidebarHeader className="px-4 pt-4">
-        <Link className="flex items-center gap-2" href={"/"}>
-          <Logo width={28} height={28} />
-          <span className="font-heading text-base font-semibold tracking-tight">
-            Donareasy
-          </span>
-        </Link>
+        <BrandLink />
       </SidebarHeader>
 
       <SidebarContent>

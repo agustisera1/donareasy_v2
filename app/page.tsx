@@ -8,6 +8,7 @@ import { LandingDonationKinds } from "@/components/home/landing-donation-kinds";
 import { LandingInstitutions } from "@/components/home/landing-institutions";
 import { TrendingCampaignCard } from "@/components/home/trending-campaign-card";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLanding } from "@/queries/public/get-landing";
 import { hasSession } from "@/queries/user/has-session";
@@ -41,7 +42,7 @@ async function Landing() {
         </nav>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-10">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-10">
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <section className="space-y-6 lg:order-2">
             <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
@@ -56,29 +57,14 @@ async function Landing() {
           )}
         </div>
 
+        <Separator />
+
         {!landing.ok ? (
           <p className="text-sm text-muted-foreground">
             No se pudieron cargar las instituciones. Recargá la página.
           </p>
         ) : (
-          <>
-            <section className="space-y-4">
-              <div className="space-y-1">
-                <h2 className="text-2xl font-semibold tracking-tight">Instituciones</h2>
-                <p className="text-muted-foreground">
-                  Doná directo a una institución y ella decide a qué destinarlo. O bien,{" "}
-                  <Link
-                    href="/donate"
-                    className="font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    doná sin preferencia
-                  </Link>
-                  .
-                </p>
-              </div>
-              <LandingInstitutions institutions={landing.data.institutions} />
-            </section>
-          </>
+          <LandingInstitutions institutions={landing.data.institutions} />
         )}
       </main>
     </div>
