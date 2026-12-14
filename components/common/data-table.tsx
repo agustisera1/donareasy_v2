@@ -174,7 +174,7 @@ export function DataTable<TData>({
               ) : null;
             })}
             {search && (
-              <InputGroup className="h-9 w-full sm:w-72">
+              <InputGroup className="h-9 w-full sm:w-80">
                 <InputGroupInput
                   ref={searchInputRef}
                   type="search"
@@ -232,7 +232,7 @@ export function DataTable<TData>({
               rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell key={cell.id} className="whitespace-normal">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}

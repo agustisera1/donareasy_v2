@@ -116,6 +116,17 @@ export function DonationsDataTable({ rows, actor, institutions }: DonationsDataT
       header: ({ column }) => <DataTableColumnHeader column={column} title="Campaña" />,
       cell: ({ getValue }) => getValue<string>() || <span className="text-muted-foreground">Sin campaña</span>,
     },
+    ...(isDonor
+      ? [
+          {
+            id: "institution",
+            accessorFn: (donation) => donation.institution?.name ?? "",
+            header: ({ column }) => <DataTableColumnHeader column={column} title="Institución" />,
+            cell: ({ getValue }) =>
+              getValue<string>() || <span className="text-muted-foreground">Sin preferencia</span>,
+          } satisfies ColumnDef<Donation>,
+        ]
+      : []),
     ...(isInstitution
       ? [
           {
@@ -140,7 +151,7 @@ export function DonationsDataTable({ rows, actor, institutions }: DonationsDataT
     {
       accessorKey: "date_created",
       header: ({ column }) => <DataTableColumnHeader column={column} title="Fecha de creación" />,
-      cell: ({ row }) => formatDate(row.original.date_created),
+      cell: ({ row }) => formatDate(row.original.date_created, "short"),
     },
     {
       id: "actions",
@@ -198,8 +209,10 @@ export function DonationsDataTable({ rows, actor, institutions }: DonationsDataT
           )
         }
         search={{
-          placeholder: isInstitution ? "Buscar por nombre, campaña o donante…" : "Buscar por nombre o campaña…",
-          columnIds: ["name", "campaign", "donor"],
+          placeholder: isInstitution
+            ? "Buscar por nombre, campaña o donante…"
+            : "Buscar por nombre, campaña o institución…",
+          columnIds: ["name", "campaign", "donor", "institution"],
         }}
         facetedFilters={[
           { columnId: "status", title: "Estado", options: statusOptions },

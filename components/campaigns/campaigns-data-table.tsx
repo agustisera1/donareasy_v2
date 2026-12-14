@@ -44,7 +44,7 @@ type Panel = "create" | "view" | "metrics" | "edit" | "finish" | null;
 interface CampaignsDataTableProps {
   rows: Campaign[] | null;
   actor: CampaignsActor | null;
-  /** Fecha del server (yyyy-MM-dd) para "en tendencia" y "vence pronto". */
+  /** Fecha del server (yyyy-MM-dd) para "en tendencia" y "finaliza pronto". */
   today: string;
 }
 
@@ -122,7 +122,7 @@ export function CampaignsDataTable({ rows, actor, today }: CampaignsDataTablePro
           endsWithin(row.original, today, ENDING_SOON_DAYS) ? (
             <span className="flex items-center gap-1.5 font-medium text-warning">
               {formatDate(row.original.termination_date, "short")}
-              <IconHint label={`Vence en los próximos ${ENDING_SOON_DAYS} días`} icon={<CalendarClock />} />
+              <IconHint label={`Finaliza en los próximos ${ENDING_SOON_DAYS} días`} icon={<CalendarClock />} />
             </span>
           ) : (
             formatDate(row.original.termination_date, "short")

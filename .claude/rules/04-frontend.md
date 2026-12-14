@@ -64,6 +64,7 @@ semánticos en un solo lugar (`common/status-badge.tsx`, `common/category-badge.
 | `MoneyInput` | Monto en pesos enteros (ARS) con máscara propia sobre Dice UI Mask Input: el punto es separador de miles y la coma decimal (con coma, la validación rechaza los centavos); el valor es el número sin máscara. Uso: `components/donations/donation-form-fields.tsx` | Client |
 | `SearchableSelect` | Select con búsqueda (Combobox de shadcn: `Popover` + `Command`), sin distinguir mayúsculas ni tildes. Uso: `components/donations/donation-form-fields.tsx` | Client |
 | `ArPhoneInput` | Teléfono de Argentina (ReUI Phone Input / libphonenumber), valor en E.164. Uso: `components/guest/guest-access-form.tsx` | Client |
+| `PageSection` | Sección de una página con encabezado (`h2`) y subencabezado opcional. Uso: `components/home/donor-home.tsx` | ✓ |
 | `StatCard` | KPI: etiqueta, valor, aclaración e ícono opcionales. Uso: `components/institutions/institution-metrics.tsx` | ✓ |
 | `BreakdownList` | Reparto de un total en barras (`Progress`) con conteo y %, en 1 o 2 columnas; `toBreakdownItems(counts, labels)` arma los items. Uso: `components/campaigns/campaign-metrics.tsx` | ✓ |
 | `InfoTooltip`, `InfoTooltipList` | Ícono ⓘ con acento `tertiary` y tooltip de contenido rico; `InfoTooltipList` lista pares etiqueta / descripción, en 1 o 2 columnas. Uso: `components/donations/donation-form-fields.tsx` | Client |
