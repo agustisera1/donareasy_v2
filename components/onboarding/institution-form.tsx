@@ -183,19 +183,25 @@ export function InstitutionForm() {
             control={control}
             name="image"
             render={({ field, fieldState }) => (
-              <Field className="col-span-2" data-invalid={!!fieldState.error}>
-                <FieldLabel htmlFor="institution-image">Foto de portada (opcional)</FieldLabel>
-                <ImageInput
-                  id="institution-image"
-                  label="Foto de portada"
-                  accept={ATTACHMENT_ACCEPT}
-                  hint="PNG, JPG, WebP o HEIC de hasta 5 MB"
-                  file={field.value}
-                  onChange={field.onChange}
-                  invalid={!!fieldState.error}
-                />
-                <FieldError errors={[fieldState.error]} />
-              </Field>
+              <ImageInput
+                id="institution-image"
+                label="Foto de portada"
+                accept={ATTACHMENT_ACCEPT}
+                hint="PNG, JPG, WebP o HEIC de hasta 5 MB"
+                file={field.value}
+                onChange={field.onChange}
+                invalid={!!fieldState.error}
+                layout={({ body, actions }) => (
+                  <Field className="col-span-2" data-invalid={!!fieldState.error}>
+                    <div className="flex items-center justify-between gap-2">
+                      <FieldLabel htmlFor="institution-image">Foto de portada (opcional)</FieldLabel>
+                      {actions}
+                    </div>
+                    {body}
+                    <FieldError errors={[fieldState.error]} />
+                  </Field>
+                )}
+              />
             )}
           />
 
