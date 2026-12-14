@@ -2,10 +2,13 @@
 
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CalendarDays, Megaphone, Target } from "lucide-react";
 import { toast } from "sonner";
 
 import { DatePicker, isPastDay } from "@/components/common/date-picker";
+import { DetailCard } from "@/components/common/detail-card";
 import { DrawerLayout } from "@/components/common/drawer-layout";
+import { InfoTooltip, InfoTooltipList } from "@/components/common/info-tooltip";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -22,7 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { categoryLabels } from "@/lib/constants";
+import { categoryTranslations } from "@/lib/constants";
 import type { ServiceResult } from "@/lib/shared/result";
 import { DONATION_CATEGORIES } from "@/lib/types";
 import {
@@ -83,6 +86,7 @@ export function CampaignFormDrawer({
       onOpenChange={(next) => !next && close()}
       title={title}
       description={description}
+      wide
       footer={
         <>
           <Button
@@ -99,103 +103,120 @@ export function CampaignFormDrawer({
         </>
       }
     >
-      <form
-        id="campaign-form"
-        onSubmit={handleSubmit(submit)}
-        className="grid grid-cols-2 gap-4"
-      >
-        <Field className="col-span-2" data-invalid={!!errors.type}>
-          <FieldLabel htmlFor="type">Nombre</FieldLabel>
-          <Input
-            id="type"
-            aria-invalid={!!errors.type}
-            {...register("type")}
-            placeholder="Ej: Donación de alimentos, Ropa, Medicamentos…"
-          />
-          <FieldError errors={[errors.type]} />
-        </Field>
+      <form id="campaign-form" onSubmit={handleSubmit(submit)}>
+        <fieldset disabled={isSubmitting} className="grid gap-3">
+          <DetailCard title="Campaña" icon={<Megaphone />}>
+            <div className="grid gap-4">
+              <Field data-invalid={!!errors.type}>
+                <FieldLabel htmlFor="type">Nombre</FieldLabel>
+                <Input
+                  id="type"
+                  aria-invalid={!!errors.type}
+                  {...register("type")}
+                  placeholder="Ej: Donación de alimentos, Ropa, Medicamentos…"
+                />
+                <FieldError errors={[errors.type]} />
+              </Field>
 
-        <Field className="col-span-2" data-invalid={!!errors.description}>
-          <FieldLabel htmlFor="description">Descripción</FieldLabel>
-          <FieldDescription>
-            Contanos qué se necesita y cómo se puede colaborar. Sé tan
-            específico como puedas y las condiciones esperadas de las
-            donaciones.
-          </FieldDescription>
-          <Textarea
-            id="description"
-            aria-invalid={!!errors.description}
-            {...register("description")}
-            rows={5}
-          />
-          <FieldError errors={[errors.description]} />
-        </Field>
+              <Field data-invalid={!!errors.description}>
+                <FieldLabel htmlFor="description">Descripción</FieldLabel>
+                <FieldDescription>
+                  Contá qué se necesita, cómo se puede colaborar y en qué condiciones
+                  tienen que llegar las donaciones.
+                </FieldDescription>
+                <Textarea
+                  id="description"
+                  aria-invalid={!!errors.description}
+                  {...register("description")}
+                  rows={5}
+                />
+                <FieldError errors={[errors.description]} />
+              </Field>
+            </div>
+          </DetailCard>
 
-        <Field data-invalid={!!errors.category}>
-          <FieldLabel htmlFor="category">Qué se pide</FieldLabel>
-          <Controller
-            control={control}
-            name="category"
-            render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger
-                  id="category"
-                  className="w-full"
-                  aria-invalid={!!errors.category}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DONATION_CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {categoryLabels[category]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-          <FieldError errors={[errors.category]} />
-        </Field>
+          <DetailCard title="Qué se pide" icon={<Target />}>
+            <div className="grid grid-cols-2 items-start gap-4">
+              <Field data-invalid={!!errors.category}>
+                <div className="flex h-6 items-center gap-0.5">
+                  <FieldLabel htmlFor="category">Categoría</FieldLabel>
+                  <InfoTooltip label="Qué incluye cada categoría" className="sm:max-w-2xl">
+                    <InfoTooltipList
+                      columns={2}
+                      items={DONATION_CATEGORIES.map((value) => categoryTranslations[value])}
+                    />
+                  </InfoTooltip>
+                </div>
+                <Controller
+                  control={control}
+                  name="category"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="category"
+                        className="w-full"
+                        aria-invalid={!!errors.category}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DONATION_CATEGORIES.map((category) => (
+                          <SelectItem key={category} value={category}>
+                            {categoryTranslations[category].label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldError errors={[errors.category]} />
+              </Field>
 
-        <Field data-invalid={!!errors.goal}>
-          <FieldLabel htmlFor="goal">Meta de donaciones</FieldLabel>
-          <Input
-            id="goal"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            aria-invalid={!!errors.goal}
-            {...register("goal", { valueAsNumber: true })}
-          />
-          <FieldError errors={[errors.goal]} />
-        </Field>
-        <FieldDescription className="col-span-2 -mt-2">
-          {`La meta es la cantidad de donaciones aceptadas que buscás reunir. Se
-          usa para estimar el avance de la campaña pero no es una cantidad
-          estricta para completarla.`}
-        </FieldDescription>
+              <Field data-invalid={!!errors.goal}>
+                <div className="flex h-6 items-center">
+                  <FieldLabel htmlFor="goal">Meta de donaciones</FieldLabel>
+                </div>
+                <Input
+                  id="goal"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  aria-invalid={!!errors.goal}
+                  {...register("goal", { valueAsNumber: true })}
+                />
+                <FieldError errors={[errors.goal]} />
+              </Field>
 
-        <Field className="col-span-2" data-invalid={!!errors.termination_date}>
-          <FieldLabel htmlFor="termination_date">
-            Fecha de finalización (opcional)
-          </FieldLabel>
-          <Controller
-            control={control}
-            name="termination_date"
-            render={({ field }) => (
-              <DatePicker
-                id="termination_date"
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                disabledDays={isPastDay}
-                aria-invalid={!!errors.termination_date}
+              <FieldDescription className="col-span-2">
+                La meta es la cantidad de donaciones aceptadas que buscás reunir. Sirve para
+                estimar el avance de la campaña; no hace falta alcanzarla para completarla.
+              </FieldDescription>
+            </div>
+          </DetailCard>
+
+          <DetailCard title="Vigencia" icon={<CalendarDays />}>
+            <Field data-invalid={!!errors.termination_date}>
+              <FieldLabel htmlFor="termination_date">
+                Fecha de finalización (opcional)
+              </FieldLabel>
+              <Controller
+                control={control}
+                name="termination_date"
+                render={({ field }) => (
+                  <DatePicker
+                    id="termination_date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    disabledDays={isPastDay}
+                    aria-invalid={!!errors.termination_date}
+                  />
+                )}
               />
-            )}
-          />
-          <FieldError errors={[errors.termination_date]} />
-        </Field>
+              <FieldError errors={[errors.termination_date]} />
+            </Field>
+          </DetailCard>
+        </fieldset>
       </form>
     </DrawerLayout>
   );
