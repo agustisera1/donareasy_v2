@@ -5,6 +5,7 @@ import { sidebarProviderStyle } from "@/components/sidebar/sidebar-style";
 import Header from "@/components/header";
 import { RequireActiveAccount } from "@/components/require-active-account";
 import { Suspense } from "react";
+import { getRole } from "@/queries/user/get-role";
 
 export default function DashboardLayout({
   children,
@@ -16,7 +17,7 @@ export default function DashboardLayout({
       <Suspense>
         <RequireActiveAccount />
       </Suspense>
-      <AppSidebar />
+      <AppSidebar role={getRole()} />
       <SidebarInset className="min-w-0 items-center">
         <Header />
         <div className="flex w-full flex-1 flex-col items-center">

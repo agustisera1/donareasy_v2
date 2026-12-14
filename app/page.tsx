@@ -42,7 +42,7 @@ async function Landing() {
         </nav>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-10">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-10">
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <section className="space-y-6 lg:order-2">
             <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">
@@ -73,7 +73,7 @@ async function Landing() {
 
 function LandingSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-10">
       <Skeleton className="h-10 w-2/3" />
       <Skeleton className="h-56 w-full max-w-2xl" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

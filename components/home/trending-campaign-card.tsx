@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import Autoplay from "embla-carousel-autoplay";
 import { HandCoins, TrendingUp } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
@@ -28,6 +29,8 @@ import { categoryLabels } from "@/lib/constants";
 import { donateHref, guestDonateHref } from "@/lib/policies/campaign";
 import type { CampaignWithInstitution } from "@/lib/types";
 
+const AUTOPLAY_DELAY_MS = 5000;
+
 interface TrendingCampaignCardProps {
   campaigns: CampaignWithInstitution[];
   /** `landing`: sin sesión; la institución encabeza la tarjeta y se dona como invitado. */
@@ -36,6 +39,18 @@ interface TrendingCampaignCardProps {
 
 export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingCampaignCardProps) {
   const [api, setApi] = useState<CarouselApi>();
+  const [plugins] = useState(() =>
+    variant === "landing"
+      ? [
+          Autoplay({
+            delay: AUTOPLAY_DELAY_MS,
+            stopOnInteraction: true,
+            stopOnMouseEnter: true,
+            breakpoints: { "(prefers-reduced-motion: reduce)": { active: false } },
+          }),
+        ]
+      : [],
+  );
   const index = useSyncExternalStore(
     (onChange) => {
       api?.on("select", onChange);
@@ -63,7 +78,7 @@ export function TrendingCampaignCard({ campaigns, variant = "donor" }: TrendingC
 
   return (
     <Card className="gap-3 border-tertiary/40 py-3 [--card-spacing:--spacing(3)]">
-      <Carousel opts={{ loop: true }} setApi={setApi} className="flex flex-1 flex-col gap-3 *:data-[slot=carousel-content]:flex-1"
+      <Carousel opts={{ loop: true }} plugins={plugins} setApi={setApi} className="flex flex-1 flex-col gap-3 *:data-[slot=carousel-content]:flex-1"
       >
         <CardHeader>
           <CardDescription className="flex items-center gap-1.5 font-medium text-tertiary">

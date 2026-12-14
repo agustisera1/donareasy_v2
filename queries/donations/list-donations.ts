@@ -8,7 +8,7 @@ import type { DonationWithRelations } from "@/lib/types";
 
 const MAX_DONATIONS = 100;
 
-// La RLS ya recorta: el donante ve las suyas; la institución, las dirigidas a ella y las abiertas.
+// El donante ve las que hizo; la institución, las dirigidas a ella y las abiertas (mismo recorte que la RLS).
 export async function listDonations(): Promise<ServiceResult<{ donations: DonationWithRelations[]; actor: Actor }>> {
   "use cache: private";
   cacheLife("minutes");
@@ -17,9 +17,16 @@ export async function listDonations(): Promise<ServiceResult<{ donations: Donati
   if (!auth.ok) return auth;
 
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { entityId, role } = auth.data;
+  const query = supabase
     .from("donations")
-    .select("*, campaign:campaigns(type), donor:donors(name, lastname, phone, email, is_guest, address, city, province)")
+    .select(
+      "*, campaign:campaigns(type), institution:institutions(name), donor:donors(name, lastname, phone, email, is_guest, address, city, province)",
+    );
+  const { data, error } = await (role === "donor"
+    ? query.eq("donor_id", entityId)
+    : query.or(`institution_id.eq.${entityId},institution_id.is.null`)
+  )
     .order("date_created", { ascending: false })
     .limit(MAX_DONATIONS);
   if (error) return unexpected("[listDonations]", error);

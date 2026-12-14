@@ -21,18 +21,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { DropdownMenuContent, DropdownMenuItem } from "../ui/dropdown-menu";
 import { DropdownMenu, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { signOut } from "@/actions/auth/sign-out";
-import { Fragment, useState } from "react";
+import { Fragment, Suspense, use, useState } from "react";
 import { ProfileDrawer } from "./profile-drawer";
 import { EditDrawer } from "./edit-drawer";
 import { useUser } from "@/hooks/use-user";
 import { useQueryClient } from "@tanstack/react-query";
 import { BrandLink } from "@/components/brand-link";
+import type { ServiceResult } from "@/lib/shared/result";
+import type { RoleName } from "@/lib/types";
 
 const items = [
   {
@@ -64,10 +67,50 @@ const items = [
   },
 ];
 
+function NavMenu({ role }: { role: Promise<ServiceResult<RoleName>> }) {
+  const result = use(role);
+  const pathname = usePathname();
+  const roleName = result.ok ? result.data : null;
+
+  return (
+    <SidebarMenu>
+      {items.filter((item) => !item.role || item.role === roleName).map((item) => (
+        <SidebarMenuItem key={item.url}>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname === item.url}
+            className="text-sidebar-foreground/70 data-[active=true]:text-sidebar-foreground data-[active=true]:[&>svg]:text-sidebar-primary"
+          >
+            <Link href={item.url}>
+              <item.icon />
+              <span>{item.title}</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+}
+
+function NavMenuSkeleton() {
+  return (
+    <SidebarMenu>
+      {["w-16", "w-24", "w-24", "w-28"].map((width, i) => (
+        <SidebarMenuItem key={i} className="flex h-8 items-center gap-2 px-2">
+          <Skeleton className="size-4" />
+          <Skeleton className={`h-4 ${width}`} />
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+}
+
 export function AppSidebar({
   mode = "dashboard",
+  role,
 }: {
   mode?: "dashboard" | "onboarding";
+  role?: Promise<ServiceResult<RoleName>>;
 }) {
   const queryClient = useQueryClient();
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
@@ -81,8 +124,6 @@ export function AppSidebar({
     enabled: mode !== "onboarding",
   });
 
-  const pathname = usePathname();
-  const isActive = (url: string) => pathname === url;
   const logout = async () => {
     queryClient.clear();
     const result = await signOut();
@@ -99,25 +140,12 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {mode === "onboarding" ? null : (
+        {mode === "onboarding" || !role ? null : (
           <SidebarGroup>
             <SidebarGroupLabel>Navegación</SidebarGroupLabel>
-            <SidebarMenu>
-              {items.filter((item) => !item.role || item.role === user?.role).map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive(item.url)}
-                    className="text-sidebar-foreground/70 data-[active=true]:text-sidebar-foreground data-[active=true]:[&>svg]:text-sidebar-primary"
-                  >
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <Suspense fallback={<NavMenuSkeleton />}>
+              <NavMenu role={role} />
+            </Suspense>
           </SidebarGroup>
         )}
       </SidebarContent>

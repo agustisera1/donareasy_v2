@@ -5,6 +5,7 @@ import { fail, unexpected, type ServiceResult } from "@/lib/shared/result";
 import type { RoleName } from "@/lib/types";
 
 const PERMISSIONS = {
+  "dashboard:view": ["donor", "institution"],
   "institutions:list": ["donor", "institution"],
   "donations:list": ["donor", "institution"],
   "donations:create": ["donor"],
