@@ -17,6 +17,9 @@ export const categoryTones: Record<DonationCategory, string> = {
   other: "bg-category-other/15 text-category-other dark:bg-category-other/20",
 };
 
+// Tamaño destacado del badge: lo reusa la tarjeta "Otras categorías" del ranking.
+export const categoryBadgeLg = "h-7 px-3 text-sm has-data-[icon=inline-start]:pl-2.5 [&>svg]:size-4!";
+
 const categoryIcons: Record<DonationCategory, LucideIcon> = {
   food: Apple,
   clothing: Shirt,
@@ -40,7 +43,7 @@ export function CategoryBadge({ category, size = "default" }: CategoryBadgeProps
     <Badge
       className={cn(
         categoryTones[category],
-        size === "lg" && "h-7 px-3 text-sm has-data-[icon=inline-start]:pl-2.5 [&>svg]:size-4!",
+        size === "lg" && categoryBadgeLg,
       )}
     >
       <Icon data-icon="inline-start" aria-hidden />

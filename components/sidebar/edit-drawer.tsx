@@ -8,19 +8,22 @@ import { toast } from "sonner";
 import { updateDonor, updateInstitution } from "@/actions/user/update";
 import { ArPhoneInput } from "@/components/common/ar-phone-input";
 import { DrawerLayout } from "@/components/common/drawer-layout";
+import { ImageInput } from "@/components/common/image-input";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DonorData, InstitutionData } from "@/app/api/user/route";
 import {
+  ATTACHMENT_ACCEPT,
   donorEditSchema,
-  institutionEditSchema,
+  institutionEditFormSchema,
   type DonorEditFormSchema,
   type InstitutionEditFormSchema,
 } from "@/lib/validations";
 import { userKeys } from "@/hooks/user-keys";
 import type { ServiceResult } from "@/lib/shared/result";
+import { uploadInstitutionImage } from "@/lib/uploads/upload-institution-image";
 
 type DonorEditFormData = DonorEditFormSchema;
 type InstitutionEditFormData = InstitutionEditFormSchema;
@@ -67,7 +70,7 @@ export function EditDrawer({
 
   // Form para institution
   const institutionForm = useForm<InstitutionEditFormData>({
-    resolver: zodResolver(institutionEditSchema),
+    resolver: zodResolver(institutionEditFormSchema),
     defaultValues: {
       director: "",
       phone: "",
@@ -76,6 +79,7 @@ export function EditDrawer({
       city: "",
       bank: "",
       lore: "",
+      image: null,
     },
     values: isInstitution
       ? {
@@ -86,6 +90,7 @@ export function EditDrawer({
           city: user.city,
           bank: user.bank || "",
           lore: user.lore || "",
+          image: null,
         }
       : undefined,
   });
@@ -106,7 +111,15 @@ export function EditDrawer({
   }
 
   const submitDonor = donorForm.handleSubmit(async (data) => finish(await updateDonor(data)));
-  const submitInstitution = institutionForm.handleSubmit(async (data) => finish(await updateInstitution(data)));
+  const submitInstitution = institutionForm.handleSubmit(async ({ image, ...profile }) => {
+    let imagePath;
+    if (image) {
+      const upload = await uploadInstitutionImage(image);
+      if (!upload.ok) return void toast.error(upload.error);
+      imagePath = upload.data.path;
+    }
+    await finish(await updateInstitution({ ...profile, imagePath }));
+  });
 
   return (
     <DrawerLayout
@@ -231,6 +244,27 @@ export function EditDrawer({
       ) : isInstitution ? (
         <Fragment>
           <form id="edit-profile-form" onSubmit={submitInstitution} className="grid grid-cols-2 gap-4">
+            <Controller
+              control={institutionForm.control}
+              name="image"
+              render={({ field, fieldState }) => (
+                <Field className="col-span-2" data-invalid={!!fieldState.error}>
+                  <FieldLabel htmlFor="institution-image">Foto de perfil</FieldLabel>
+                  <ImageInput
+                    id="institution-image"
+                    label="Foto de perfil"
+                    accept={ATTACHMENT_ACCEPT}
+                    hint="PNG, JPG, WebP o HEIC de hasta 5 MB"
+                    file={field.value}
+                    currentUrl={user.image_url}
+                    onChange={field.onChange}
+                    invalid={!!fieldState.error}
+                  />
+                  <FieldError errors={[fieldState.error]} />
+                </Field>
+              )}
+            />
+
             <Field data-invalid={!!institutionForm.formState.errors.director}>
               <FieldLabel htmlFor="director">Director</FieldLabel>
               <Input

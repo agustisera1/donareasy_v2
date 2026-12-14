@@ -1,14 +1,15 @@
 "use server";
 
 import { authorize } from "@/lib/auth/authorize";
+import { institutionImagePrefix, isAttachmentOf } from "@/lib/policies/attachment";
 import { fail, unexpected, type ServiceResult } from "@/lib/shared/result";
 import { revalidatePaths } from "@/lib/shared/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import {
   donorEditSchema,
-  institutionEditSchema,
+  updateInstitutionSchema,
   type DonorEditFormSchema,
-  type InstitutionEditFormSchema,
+  type UpdateInstitutionInput,
 } from "@/lib/validations";
 
 export async function updateDonor(input: DonorEditFormSchema): Promise<ServiceResult<null>> {
@@ -29,17 +30,24 @@ export async function updateDonor(input: DonorEditFormSchema): Promise<ServiceRe
   return { ok: true, data: null };
 }
 
-export async function updateInstitution(input: InstitutionEditFormSchema): Promise<ServiceResult<null>> {
+export async function updateInstitution(input: UpdateInstitutionInput): Promise<ServiceResult<null>> {
   const auth = await authorize("profile:institution");
   if (!auth.ok) return auth;
 
-  const parsed = institutionEditSchema.safeParse(input);
+  const parsed = updateInstitutionSchema.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", parsed.error.issues[0].message);
 
+  const { imagePath, ...profile } = parsed.data;
+  if (imagePath && !isAttachmentOf(imagePath, institutionImagePrefix(auth.data.userId)))
+    return fail("VALIDATION", "La imagen no es válida");
+
   const supabase = await createClient();
+  const image_url = imagePath
+    ? supabase.storage.from("institutions").getPublicUrl(imagePath).data.publicUrl
+    : undefined;
   const { error } = await supabase
     .from("institutions")
-    .update({ ...parsed.data, lore: parsed.data.lore || null })
+    .update({ ...profile, lore: profile.lore || null, image_url })
     .eq("id", auth.data.entityId);
   if (error) return unexpected("[updateInstitution]", error);
 

@@ -1,12 +1,13 @@
 "use server";
 
+import { institutionImagePrefix, isAttachmentOf } from "@/lib/policies/attachment";
 import { createClient } from "@/lib/supabase/server";
 import { fail, unexpected, type ServiceResult } from "@/lib/shared/result";
 import {
+  completeInstitutionOnboardingSchema,
   donorSchema,
-  institutionSchema,
+  type CompleteInstitutionOnboardingInput,
   type DonorFormSchema,
-  type InstitutionFormSchema,
 } from "@/lib/validations";
 
 const UNIQUE_VIOLATION = "23505";
@@ -45,15 +46,20 @@ export async function completeDonorOnboarding(
 }
 
 export async function completeInstitutionOnboarding(
-  input: InstitutionFormSchema
+  input: CompleteInstitutionOnboardingInput
 ): Promise<ServiceResult<null>> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return fail("UNAUTHORIZED", "Iniciá sesión para continuar");
 
-  const parsed = institutionSchema.safeParse(input);
+  const parsed = completeInstitutionOnboardingSchema.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", parsed.error.issues[0].message);
   const institution = parsed.data;
+  if (institution.imagePath && !isAttachmentOf(institution.imagePath, institutionImagePrefix(user.id)))
+    return fail("VALIDATION", "La imagen no es válida");
+  const imageUrl = institution.imagePath
+    ? supabase.storage.from("institutions").getPublicUrl(institution.imagePath).data.publicUrl
+    : null;
 
   const { error } = await supabase.rpc("complete_institution_onboarding", {
     p_name: institution.name,
@@ -65,6 +71,7 @@ export async function completeInstitutionOnboarding(
     p_foundation_date: institution.foundation_date,
     p_bank: institution.bank,
     p_lore: institution.lore || null,
+    p_image_url: imageUrl,
   });
   return toResult("[completeInstitutionOnboarding]", error);
 }

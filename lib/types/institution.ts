@@ -13,6 +13,7 @@ export type Institution = {
   foundation_date: string; // date (default: now())
   bank: string | null; // text (nullable)
   lore: string | null; // character varying (nullable)
+  image_url: string | null; // text (nullable): URL pública del bucket `institutions`
   user_id: string | null; // uuid (nullable, UNIQUE)
   approved: boolean;
 };

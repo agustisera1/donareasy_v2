@@ -15,15 +15,18 @@ export const attachmentFileSchema = z
   .mime([...ATTACHMENT_MIME_TYPES], MIME_MESSAGE)
   .max(ATTACHMENT_MAX_BYTES, SIZE_MESSAGE);
 
+export const ATTACHMENT_EXTENSIONS = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
+
+export const uploadFileSchema = z.object({
+  type: z.enum(ATTACHMENT_MIME_TYPES, MIME_MESSAGE),
+  size: z.int().positive().max(ATTACHMENT_MAX_BYTES, SIZE_MESSAGE),
+});
+export type UploadFileInput = z.infer<typeof uploadFileSchema>;
+
 export const uploadRequestSchema = z.object({
   guestToken: z.uuid("Enlace inválido").optional(),
   files: z
-    .array(
-      z.object({
-        type: z.enum(ATTACHMENT_MIME_TYPES, MIME_MESSAGE),
-        size: z.int().positive().max(ATTACHMENT_MAX_BYTES, SIZE_MESSAGE),
-      }),
-    )
+    .array(uploadFileSchema)
     .min(1, "No hay archivos para subir")
     .max(MAX_FILES_PER_UPLOAD, `Se pueden subir hasta ${MAX_FILES_PER_UPLOAD} imágenes a la vez`),
 });

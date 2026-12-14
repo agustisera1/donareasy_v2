@@ -15,6 +15,7 @@ export type InstitutionData = {
   foundation_date: string;
   bank: string | null;
   lore: string | null;
+  image_url: string | null;
   user_id: string;
 };
 

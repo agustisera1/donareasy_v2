@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DetailCard } from "@/components/common/detail-card";
 import { DetailItem, DetailList } from "@/components/common/detail-list";
 import { DrawerLayout } from "@/components/common/drawer-layout";
+import { ImagePreview } from "@/components/common/image-preview";
 import { StatCard } from "@/components/common/stat-card";
 import type { Institution } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
@@ -27,6 +28,7 @@ export function ViewInstitutionDrawer({ institution, open, onOpenChange }: ViewI
       wide
     >
       <div className="space-y-3">
+        {institution.image_url && <ImagePreview src={institution.image_url} alt={institution.name} />}
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard size="sm" label="Ubicación" value={institution.city} hint={institution.province} />
           <StatCard size="sm" label="Fundación" value={formatDate(institution.foundation_date, "short")} />
