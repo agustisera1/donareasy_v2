@@ -8,13 +8,12 @@ import { fail, unexpected, type ServiceResult } from "@/lib/shared/result";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
+  ATTACHMENT_EXTENSIONS,
   uploadRequestSchema,
   type SignedUpload,
   type UploadRequestInput,
 } from "@/lib/validations";
 import { getGuestToken } from "@/queries/guest/get-guest-token";
-
-const EXTENSIONS = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as const;
 
 // Emite un permiso de subida por archivo: el archivo va del navegador a Storage sin pasar por Next.
 export async function createUploadUrls(
@@ -30,7 +29,7 @@ export async function createUploadUrls(
   const { supabase, prefix } = owner.data;
   const uploads: SignedUpload[] = [];
   for (const file of files) {
-    const path = `${prefix}${crypto.randomUUID()}.${EXTENSIONS[file.type]}`;
+    const path = `${prefix}${crypto.randomUUID()}.${ATTACHMENT_EXTENSIONS[file.type]}`;
     const { data, error } = await supabase.storage.from("donations").createSignedUploadUrl(path);
     if (error) return unexpected("[createUploadUrls]", error);
     uploads.push({ path: data.path, token: data.token });

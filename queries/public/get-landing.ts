@@ -11,7 +11,7 @@ import { loadCampaigns } from "@/queries/campaigns/shared";
 const MAX_INSTITUTIONS = 100;
 const MAX_CAMPAIGNS = 10;
 
-export type LandingInstitution = Pick<Institution, "id" | "name" | "city" | "province" | "lore"> & {
+export type LandingInstitution = Pick<Institution, "id" | "name" | "city" | "province" | "lore" | "image_url"> & {
   activeCampaigns: number;
 };
 
@@ -25,7 +25,7 @@ export async function getLanding(): Promise<ServiceResult<Landing>> {
     loadCampaigns(supabase),
     supabase
       .from("institutions")
-      .select("id, name, city, province, lore")
+      .select("id, name, city, province, lore, image_url")
       .eq("approved", true)
       .order("name")
       .limit(MAX_INSTITUTIONS),

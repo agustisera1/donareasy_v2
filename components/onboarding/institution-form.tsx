@@ -19,9 +19,12 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageInput } from "@/components/common/image-input";
+import { uploadInstitutionImage } from "@/lib/uploads/upload-institution-image";
 import {
-  institutionSchema,
-  type InstitutionFormSchema,
+  ATTACHMENT_ACCEPT,
+  institutionOnboardingFormSchema,
+  type InstitutionOnboardingFormSchema,
 } from "@/lib/validations";
 
 export function InstitutionForm() {
@@ -32,13 +35,19 @@ export function InstitutionForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<InstitutionFormSchema>({
-    resolver: zodResolver(institutionSchema),
-    defaultValues: { foundation_date: "" },
+  } = useForm<InstitutionOnboardingFormSchema>({
+    resolver: zodResolver(institutionOnboardingFormSchema),
+    defaultValues: { foundation_date: "", image: null },
   });
 
-  async function onSubmit(data: InstitutionFormSchema) {
-    const result = await completeInstitutionOnboarding(data);
+  async function onSubmit({ image, ...data }: InstitutionOnboardingFormSchema) {
+    let imagePath;
+    if (image) {
+      const upload = await uploadInstitutionImage(image);
+      if (!upload.ok) return void toast.error(upload.error);
+      imagePath = upload.data.path;
+    }
+    const result = await completeInstitutionOnboarding({ ...data, imagePath });
     if (!result.ok) return void toast.error(result.error);
     router.refresh();
   }
@@ -169,6 +178,32 @@ export function InstitutionForm() {
             />
             <FieldError errors={[errors.lore]} />
           </Field>
+
+          <Controller
+            control={control}
+            name="image"
+            render={({ field, fieldState }) => (
+              <ImageInput
+                id="institution-image"
+                label="Foto de portada"
+                accept={ATTACHMENT_ACCEPT}
+                hint="PNG, JPG, WebP o HEIC de hasta 5 MB"
+                file={field.value}
+                onChange={field.onChange}
+                invalid={!!fieldState.error}
+                layout={({ body, actions }) => (
+                  <Field className="col-span-2" data-invalid={!!fieldState.error}>
+                    <div className="flex items-center justify-between gap-2">
+                      <FieldLabel htmlFor="institution-image">Foto de portada (opcional)</FieldLabel>
+                      {actions}
+                    </div>
+                    {body}
+                    <FieldError errors={[fieldState.error]} />
+                  </Field>
+                )}
+              />
+            )}
+          />
 
           <Button type="submit" className="col-span-2" disabled={isSubmitting}>
             {isSubmitting ? "Guardando..." : "Continuar"}

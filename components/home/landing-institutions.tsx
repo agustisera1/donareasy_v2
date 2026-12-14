@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Building2, MapPin } from "lucide-react";
 
@@ -29,7 +30,20 @@ export function LandingInstitutions({ institutions }: { institutions: LandingIns
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {institutions.map((institution) => (
         <li key={institution.id} className="flex">
-          <Card className="flex-1">
+          <Card className="flex-1 overflow-hidden pt-0">
+            <div className="relative flex aspect-video items-center justify-center bg-muted text-muted-foreground">
+              {institution.image_url ? (
+                <Image
+                  src={institution.image_url}
+                  alt={institution.name}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+              ) : (
+                <Building2 className="size-10" aria-hidden />
+              )}
+            </div>
             <CardHeader>
               <CardTitle className="text-lg">{institution.name}</CardTitle>
               <CardDescription className="flex items-center gap-1.5">

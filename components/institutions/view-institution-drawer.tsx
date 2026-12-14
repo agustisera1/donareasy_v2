@@ -1,11 +1,12 @@
 "use client";
 
-import { BookOpen, Landmark, Phone } from "lucide-react";
+import { BookOpen, ImageIcon, Landmark, Phone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { DetailCard } from "@/components/common/detail-card";
 import { DetailItem, DetailList } from "@/components/common/detail-list";
 import { DrawerLayout } from "@/components/common/drawer-layout";
+import { ImagePreview } from "@/components/common/image-preview";
 import { StatCard } from "@/components/common/stat-card";
 import type { Institution } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
@@ -33,6 +34,13 @@ export function ViewInstitutionDrawer({ institution, open, onOpenChange }: ViewI
           <StatCard size="sm" label="Director a cargo" value={institution.director} />
         </div>
         <div className="grid gap-3">
+          <DetailCard title="Foto de perfil" icon={<ImageIcon />}>
+            {institution.image_url ? (
+              <ImagePreview src={institution.image_url} alt={`Foto de perfil de ${institution.name}`} />
+            ) : (
+              <p className="text-muted-foreground">La institución todavía no cargó una foto de perfil.</p>
+            )}
+          </DetailCard>
           <DetailCard title="Contacto" icon={<Phone />}>
             <DetailList>
               <DetailItem label="Dirección">{institution.address}</DetailItem>

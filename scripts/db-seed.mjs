@@ -10,6 +10,7 @@ const ASSETS_DIR = new URL("./seed-assets/", import.meta.url);
 const INSTITUTIONS = [
   {
     email: "hogar@demo.donareasy.com",
+    photo: "ropa-infantil.jpg",
     profile: {
       name: "Hogar Santa Rita",
       director: "María Fernández",
@@ -18,12 +19,13 @@ const INSTITUTIONS = [
       city: "Córdoba",
       phone: "3514567890",
       foundation_date: "1998-03-15",
-      bank: "Banco de Córdoba",
+      bank: "hogar.santarita",
       lore: "Hogar de niños y adolescentes en situación de vulnerabilidad.",
     },
   },
   {
     email: "comedor@demo.donareasy.com",
+    photo: "alimentos.jpg",
     profile: {
       name: "Comedor Los Peques",
       director: "Jorge Ramírez",
@@ -32,7 +34,7 @@ const INSTITUTIONS = [
       city: "La Plata",
       phone: "2214433221",
       foundation_date: "2010-08-01",
-      bank: "Banco Provincia",
+      bank: "comedor.lospeques",
       lore: "Comedor comunitario que brinda almuerzo y merienda a 120 chicos.",
     },
   },
@@ -140,6 +142,16 @@ async function uploadAssets(supabase) {
     urls[file] = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
   return urls;
+}
+
+// Misma key que arma la app: la carpeta es el id del usuario (policy del bucket `institutions`).
+async function uploadInstitutionPhoto(supabase, userId, file) {
+  const body = await readFile(new URL(file, ASSETS_DIR));
+  const path = `${userId}/portada.jpg`;
+  const bucket = supabase.storage.from("institutions");
+  const { error } = await bucket.upload(path, body, { contentType: "image/jpeg", upsert: true });
+  if (error) throw new Error(`Subiendo ${file}: ${error.message}`);
+  return bucket.getPublicUrl(path).data.publicUrl;
 }
 
 const CANCELLATION_REASONS = [
@@ -262,9 +274,10 @@ async function seed() {
   const roles = await getRoleIds(supabase);
 
   const institutionRows = [];
-  for (const { email, profile } of INSTITUTIONS) {
+  for (const { email, photo, profile } of INSTITUTIONS) {
     const userId = await createAccount(supabase, email, roles.institution);
-    institutionRows.push({ ...profile, user_id: userId, approved: true });
+    const image_url = await uploadInstitutionPhoto(supabase, userId, photo);
+    institutionRows.push({ ...profile, image_url, user_id: userId, approved: true });
   }
   const institutionIds = await insertReturningIds(supabase, "institutions", institutionRows);
 
